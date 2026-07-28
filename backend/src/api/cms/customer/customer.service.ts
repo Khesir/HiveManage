@@ -1,10 +1,25 @@
-import { and, eq, isNull, sql, desc, asc, like, or } from 'drizzle-orm';
+import {
+  and,
+  eq,
+  isNull,
+  sql,
+  desc,
+  asc,
+  like,
+  or,
+  inArray,
+} from 'drizzle-orm';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { CreateCustomer, UpdateCustomer } from './customer.model';
 import { customer } from '@/drizzle/schema/customer';
 import { SchemaType } from '@/drizzle/schema/type';
 import { employee } from '@/drizzle/schema/ems';
 import { employeeLog } from '@/drizzle/schema/records/schema/employeeLog';
+import { sales } from '@/drizzle/schema/sales';
+import { payment } from '@/drizzle/schema/payment';
+import { joborder } from '@/drizzle/schema/services/schema/service/joborder.schema';
+import { service } from '@/drizzle/schema/services';
+import { rentDetails } from '@/drizzle/schema/services/schema/service/services/rentDetails.schema';
 
 export class CustomerService {
   private db: PostgresJsDatabase<SchemaType>;
@@ -113,5 +128,90 @@ export class CustomerService {
       .update(customer)
       .set({ deleted_at: new Date(Date.now()) })
       .where(eq(customer.customer_id, customerId));
+  }
+
+  async getCustomerSummary(customerId: number) {
+    const [{ count: processedTransactions }] = await this.db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(sales)
+      .where(
+        and(eq(sales.customer_id, customerId), isNull(sales.deleted_at)),
+      );
+
+    const activePayments = await this.getActivePaymentCount(customerId);
+
+    const [{ count: activeServiceCount }] = await this.db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(service)
+      .innerJoin(joborder, eq(joborder.joborder_id, service.joborder_id))
+      .where(
+        and(
+          eq(joborder.customer_id, customerId),
+          isNull(service.deleted_at),
+          isNull(joborder.deleted_at),
+          inArray(service.service_status, ['Pending', 'In Progress']),
+        ),
+      );
+
+    const [{ count: borrowedItemCount }] = await this.db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(rentDetails)
+      .innerJoin(service, eq(service.service_id, rentDetails.service_id))
+      .innerJoin(joborder, eq(joborder.joborder_id, service.joborder_id))
+      .where(
+        and(
+          eq(joborder.customer_id, customerId),
+          isNull(rentDetails.deleted_at),
+          or(eq(rentDetails.returned, false), isNull(rentDetails.returned)),
+        ),
+      );
+
+    return {
+      processed_transactions: Number(processedTransactions),
+      active_payments: activePayments,
+      has_service: Number(activeServiceCount) > 0,
+      has_borrowed_item: Number(borrowedItemCount) > 0,
+    };
+  }
+
+  private async getActivePaymentCount(customerId: number): Promise<number> {
+    const salesPayments = await this.db
+      .select({ payment_id: sales.payment_id })
+      .from(sales)
+      .where(
+        and(eq(sales.customer_id, customerId), isNull(sales.deleted_at)),
+      );
+
+    const joborderPayments = await this.db
+      .select({ payment_id: joborder.payment_id })
+      .from(joborder)
+      .where(
+        and(
+          eq(joborder.customer_id, customerId),
+          isNull(joborder.deleted_at),
+        ),
+      );
+
+    const paymentIds = [...salesPayments, ...joborderPayments]
+      .map((row) => row.payment_id)
+      .filter((id): id is number => id !== null);
+
+    if (paymentIds.length === 0) {
+      return 0;
+    }
+
+    const [{ count }] = await this.db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(payment)
+      .where(
+        and(
+          inArray(payment.payment_id, paymentIds),
+          isNull(payment.deleted_at),
+          eq(payment.is_refund, false),
+          sql`${payment.paid_amount} < ${payment.amount}`,
+        ),
+      );
+
+    return Number(count);
   }
 }

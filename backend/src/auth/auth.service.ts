@@ -1,37 +1,71 @@
-import { SupabaseService } from '@/supabase/supabase.service';
-import { Login } from './auth.model';
-import { db } from '@/drizzle/pool';
+import { and, eq, isNull } from 'drizzle-orm';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import { EmployeeRolesService } from '../api/ems/employeeRoles/employeeRoles.service';
+
+import { db } from '@/drizzle/pool';
 import { SchemaType } from '@/drizzle/schema/type';
+import { users } from '@/drizzle/schema/ems';
+import { comparePassword } from '@/lib/password';
+import { signAuthToken, verifyAuthToken } from '@/lib/jwt';
+import { Login } from './auth.model';
+import { EmployeeRolesService } from '../api/ems/employeeRoles/employeeRoles.service';
 
 export class AuthenticationService {
-  private supabaseService: SupabaseService;
   private db: PostgresJsDatabase<SchemaType>;
   private employeeRolesService: EmployeeRolesService;
 
   constructor() {
-    this.supabaseService = SupabaseService.getInstance();
     this.db = db;
     this.employeeRolesService = new EmployeeRolesService(db);
   }
 
   async login(data: Login) {
-    return await this.supabaseService.signInSupabaseUser(data);
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, data.email), isNull(users.deleted_at)));
+
+    if (!user) {
+      throw new Error('Invalid email or password');
+    }
+
+    const passwordMatches = await comparePassword(
+      data.password,
+      user.password_hash,
+    );
+    if (!passwordMatches) {
+      throw new Error('Invalid email or password');
+    }
+
+    if (user.must_reset_password) {
+      throw new Error('PASSWORD_RESET_REQUIRED');
+    }
+
+    const access_token = signAuthToken({
+      user_id: user.user_id,
+      email: user.email,
+    });
+
+    return {
+      user: { id: String(user.user_id), email: user.email },
+      session: { access_token },
+    };
   }
 
-  async logout() {
-    await this.supabaseService.signOutSupabaseUser();
+  async getCurrentUser(token: string) {
+    const payload = verifyAuthToken(token);
+
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.user_id, payload.user_id), isNull(users.deleted_at)));
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    return { id: String(user.user_id), email: user.email };
   }
 
-  async getCurrentUser() {
-    const user = await this.supabaseService.getCurrentUser();
-    return user;
-  }
-  async getCurrentSession() {
-    const session = await this.supabaseService.getCurrentSession();
-    return session;
-  }
   async getAllUser(
     sort: string,
     limit: number,

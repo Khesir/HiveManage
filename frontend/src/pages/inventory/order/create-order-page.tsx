@@ -12,7 +12,10 @@ const breadcrubItems = [
 
 export default function CreateOrderPage() {
 	return (
-		<ContentLayout title={'PC BEE Management Systems'}>
+		<ContentLayout
+			title={'HiveManage Management Systems'}
+			subtitle="Create a new purchase order"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<CreateOrderSection />
 		</ContentLayout>

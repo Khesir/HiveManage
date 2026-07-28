@@ -22,13 +22,16 @@ export function AddDeliveredProductDialogue({orderProduct}: Props) {
 	return (
 		<Dialog open={formModal} onOpenChange={setFormModal}>
 			<DialogTrigger asChild>
-				<Button size={'sm'} className="flex items-center gap-1">
+				<Button
+					size={'sm'}
+					className="flex items-center gap-1 bg-brand-accent text-paper hover:bg-brand-accent/90"
+				>
 					<Upload className="h-4 w-4" />
 					<div>Add Delivery</div>
 				</Button>
 			</DialogTrigger>
-			<DialogContent>
-				<DialogTitle>Delivered Quantity</DialogTitle>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Delivered Quantity</DialogTitle>
 				<DialogDescription></DialogDescription>
 				<AddDeliveredProductForm
 					onSubmit={handleFormSubmit}

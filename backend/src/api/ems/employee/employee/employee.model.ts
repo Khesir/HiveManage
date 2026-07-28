@@ -19,6 +19,9 @@ export const UpdateEmployee = z.object({
   middlename: z.string().optional(),
   lastname: z.string().optional(),
   email: z.string().optional(),
+  // Admin-only: which location(s) this employee is locked to. Parsed from a
+  // JSON-stringified array by formDataToObject before this validates.
+  location_ids: z.array(z.number()).optional(),
 });
 
 export type UpdateEmployee = z.infer<typeof UpdateEmployee>;

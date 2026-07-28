@@ -12,7 +12,10 @@ const breadcrubItems = [
 
 export default function ReadTask() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Task details and progress"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 		</ContentLayout>
 	);

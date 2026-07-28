@@ -86,6 +86,7 @@ export function ProfileForm({selectedProduct}: Props) {
 	const defaultProductFormValues: Product = selectedProduct
 		? {
 				name: selectedProduct.name.toString(),
+				sku: selectedProduct.sku ?? '',
 				img_url: selectedProduct.img_url,
 				is_serialize: selectedProduct.is_serialize,
 				status: selectedProduct.status === 'Available' ? true : false,
@@ -99,6 +100,7 @@ export function ProfileForm({selectedProduct}: Props) {
 			}
 		: {
 				name: '',
+				sku: '',
 				img_url: '',
 				is_serialize: false,
 				status: false,
@@ -121,6 +123,7 @@ export function ProfileForm({selectedProduct}: Props) {
 			setLoading(true);
 			const newData = {
 				name: data.name,
+				sku: data.sku,
 				img_url: data.img_url,
 				is_serialize: data.is_serialize,
 				status: data.status ? 'Available' : 'Unavailable',
@@ -347,6 +350,24 @@ export function ProfileForm({selectedProduct}: Props) {
 												Only letters, numbers, dashes, and underscores are
 												allowed
 											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+								<FormField
+									control={form.control}
+									name="sku"
+									render={({field}) => (
+										<FormItem>
+											<FormLabel>Barcode / SKU</FormLabel>
+											<FormControl>
+												<Input
+													disabled={loading}
+													placeholder="Scan or type barcode / SKU"
+													{...field}
+													value={field.value ?? ''}
+												/>
+											</FormControl>
 											<FormMessage />
 										</FormItem>
 									)}

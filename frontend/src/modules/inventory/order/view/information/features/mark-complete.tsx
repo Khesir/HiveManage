@@ -50,23 +50,27 @@ export function MarkComplete() {
 	return (
 		<Dialog open={formModal} onOpenChange={setFormModal}>
 			<DialogTrigger asChild>
-				<Button className="bg-green-400 hover:bg-green-600">
+				<Button className="bg-success text-paper hover:bg-success/90">
 					Push to Inventory
 				</Button>
 			</DialogTrigger>
 
-			<DialogContent>
-				<DialogTitle>Confirm Order</DialogTitle>
-				<DialogDescription>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Confirm Order</DialogTitle>
+				<DialogDescription className="text-ink-faint">
 					This will mark the order fullfiled if there are no more ordered
 					quantity.
 				</DialogDescription>
 				<DialogFooter>
-					<Button variant="outline" onClick={() => setFormModal(false)}>
+					<Button
+						variant="outline"
+						className="border-line text-ink hover:bg-sunk"
+						onClick={() => setFormModal(false)}
+					>
 						Cancel
 					</Button>
 					<Button
-						className="bg-green-400 hover:bg-green-600"
+						className="bg-success text-paper hover:bg-success/90"
 						onClick={handleComplete}
 					>
 						Confirm

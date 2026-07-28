@@ -1,4 +1,5 @@
 import {ApiRequest, request} from '@/api/axios';
+import {Badge} from '@/components/ui/badge';
 import {Button} from '@/components/ui/button';
 import {
 	Card,
@@ -68,6 +69,19 @@ export function EmployeeProfile({selectedEmployee}: EmployeeProfileProps) {
 						<CardDescription>
 							Hired date: {dateParser(selectedEmployee.created_at ?? '')}
 						</CardDescription>
+						<div className="flex items-center gap-1.5 pt-1">
+							<Badge variant="secondary">{selectedEmployee.role.name}</Badge>
+							<Badge
+								variant="outline"
+								className={
+									selectedEmployee.status === 'Online'
+										? 'border-green-500 text-green-600'
+										: 'border-slate-400 text-slate-500'
+								}
+							>
+								{selectedEmployee.status === 'Online' ? 'Online' : 'Offline'}
+							</Badge>
+						</div>
 					</div>
 					<div className="ml-auto flex items-center gap-1">
 						<Button

@@ -7,6 +7,13 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
+// Route trees are duplicated per role (/admin, /sales, /tech) — this pulls
+// the current role segment out of the pathname so shared components can
+// navigate within whichever role tree they're rendered under.
+export function getRoleBasePath(pathname: string) {
+	return `/${pathname.split('/')[1]}`;
+}
+
 function generateCustomID(idLength: number) {
 	const characters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 	let id = '';

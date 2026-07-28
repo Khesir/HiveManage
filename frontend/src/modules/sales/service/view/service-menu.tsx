@@ -40,14 +40,23 @@ export function ServiceMenu() {
 			<div className="flex justify-between">
 				<Heading title={'Servie Menu'} description="" />
 				<div className="flex gap-3">
-					<Button onClick={() => navigate(-1)}>Transaction</Button>
-					<Button onClick={() => navigate('create')}>
+					<Button
+						variant="outline"
+						className="border-line text-ink hover:bg-sunk"
+						onClick={() => navigate(-1)}
+					>
+						Transaction
+					</Button>
+					<Button
+						className="bg-brand-accent text-paper hover:bg-brand-accent/90"
+						onClick={() => navigate('create')}
+					>
 						Create New Service Type
 					</Button>
 				</div>
 			</div>
-			<Separator />
-			<ScrollArea className="h-[70vh] w-full rounded-md border">
+			<Separator className="bg-line-soft" />
+			<ScrollArea className="h-[70vh] w-full rounded-lg border border-line bg-paper">
 				<div className="grid grid-cols-3 gap-2 p-4">
 					{serviceMenu?.map((service, index) => (
 						<ServiceCard
@@ -71,27 +80,29 @@ function ServiceCard({
 }) {
 	return (
 		<Card
-			className="p-5 h-[250px] flex flex-col justify-between"
+			className="p-5 h-[250px] flex flex-col justify-between border-line bg-paper hover:bg-sunk cursor-pointer"
 			onClick={() => handleService(service)}
 		>
 			<div className="flex flex-col gap-1">
-				<h1 className="text-xl font-semibold">
+				<h1 className="text-xl font-semibold text-ink">
 					{service.name}{' '}
 					<Badge
 						className={clsx(
-							'text-white hover:none, text-xs',
-							service.is_active ? 'bg-green-500' : 'bg-red-500',
+							'text-xs border-transparent',
+							service.is_active
+								? 'bg-success-soft text-success'
+								: 'bg-danger-soft text-danger',
 						)}
 					>
 						{service.is_active ? 'Active' : 'Inactive'}
 					</Badge>
 				</h1>
-				<p>{`Fee: ${service.customizable_fee}`}</p>
-				<p>{service.description}</p>
+				<p className="text-ink-soft">{`Fee: ${service.customizable_fee}`}</p>
+				<p className="text-ink-faint">{service.description}</p>
 			</div>
 			<div className="space-y-2">
-				<Separator />
-				<p>{service.duration}</p>
+				<Separator className="bg-line-soft" />
+				<p className="text-ink-soft">{service.duration}</p>
 			</div>
 		</Card>
 	);

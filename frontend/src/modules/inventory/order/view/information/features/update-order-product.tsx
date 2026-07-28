@@ -22,12 +22,12 @@ export function UpdateOrderProductDialogue({orderProduct}: Props) {
 	return (
 		<Dialog open={formModal} onOpenChange={setFormModal}>
 			<DialogTrigger asChild>
-				<Button className="flex items-center gap-1">
+				<Button className="flex items-center gap-1 bg-brand-accent text-paper hover:bg-brand-accent/90">
 					<PenBox className="w-4 h-4" />
 				</Button>
 			</DialogTrigger>
-			<DialogContent>
-				<DialogTitle>Update Order Item</DialogTitle>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Update Order Item</DialogTitle>
 				<DialogDescription></DialogDescription>
 				<UpdateOrderProductForm
 					orderProduct={orderProduct}

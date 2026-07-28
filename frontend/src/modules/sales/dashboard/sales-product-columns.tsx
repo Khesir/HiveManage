@@ -54,6 +54,11 @@ export const columns: ColumnDef<Product>[] = [
 		header: 'Name',
 	},
 	{
+		accessorKey: 'sku',
+		header: 'Barcode / SKU',
+		cell: ({row}) => row.original.sku || '-',
+	},
+	{
 		id: 'category',
 		header: 'Category',
 		cell: ({row}) => {

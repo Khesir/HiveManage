@@ -14,7 +14,7 @@ export default function CustomerViewSection() {
 				</div>
 				<div className="flex flex-col gap-4">
 					<div className="flex lg:hidden">
-						<Separator />
+						<Separator className="bg-line-soft" />
 					</div>
 					{/* Employee Profile */}
 					<CustomerProfile />

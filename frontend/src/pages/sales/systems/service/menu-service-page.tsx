@@ -12,7 +12,10 @@ const breadcrubItems = [
 
 export default function ServiceMenuPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Service menu and pricing"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<ServiceMenuSection />
 		</ContentLayout>

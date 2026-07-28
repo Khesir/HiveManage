@@ -140,6 +140,25 @@ export class CustomerController {
     }
   }
 
+  async getCustomerSummary(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { customer_id } = req.params;
+      const data = await this.customerService.getCustomerSummary(
+        Number(customer_id),
+      );
+      res.status(HttpStatus.OK.code).json({
+        status: 'Success',
+        message: 'Data Retrieved Successfully',
+        data,
+      });
+    } catch (error) {
+      res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR.code)
+        .json({ message: 'Internal Server Error ' });
+      next(error);
+    }
+  }
+
   async deleteCustomer(req: Request, res: Response, next: NextFunction) {
     try {
       const { customer_id } = req.params;

@@ -17,8 +17,11 @@ export function SupplierProfile() {
 	const navigate = useNavigate();
 	const {data} = useSupplier();
 	return (
-		<Card className="overflow-hidden" x-chunk="dashboard-05-chunk-4">
-			<CardHeader className="relative flex flex-row items-center bg-muted/50">
+		<Card
+			className="overflow-hidden border-line bg-paper"
+			x-chunk="dashboard-05-chunk-4"
+		>
+			<CardHeader className="relative flex flex-row items-center bg-sunk">
 				<div
 					className="absolute inset-0 z-0 rounded-lg bg-cover bg-center"
 					style={{
@@ -50,7 +53,7 @@ export function SupplierProfile() {
 					<Button
 						size="sm"
 						variant="outline"
-						className="h-8 gap-1"
+						className="h-8 gap-1 border-line text-ink hover:bg-sunk"
 						onClick={() => {
 							navigate(`view/${data?.supplier_id}`);
 						}}
@@ -64,18 +67,18 @@ export function SupplierProfile() {
 			</CardHeader>
 			<CardContent className="p-6 text-sm">
 				<div className="grid gap-3">
-					<div className="font-semibold">Information</div>
+					<div className="font-semibold text-ink">Information</div>
 					<ul className="grid gap-3">
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Name</span>
-							<span>{data?.name}</span>
+							<span className="text-ink-faint">Name</span>
+							<span className="text-ink">{data?.name}</span>
 						</li>{' '}
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Contact</span>
-							<span>{data?.contact_number}</span>
+							<span className="text-ink-faint">Contact</span>
+							<span className="text-ink">{data?.contact_number}</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Categories</span>
+							<span className="text-ink-faint">Categories</span>
 							{data?.categories?.length ? (
 								<>
 									{data.categories
@@ -83,17 +86,13 @@ export function SupplierProfile() {
 										.map((category: ProductCategory) => (
 											<Badge
 												key={category.category_id}
-												variant={'secondary'}
-												className="rounded-sm px-1 font-normal"
+												className="rounded-sm px-1 font-normal bg-sunk text-ink-soft border-transparent"
 											>
 												{category.category?.name}
 											</Badge>
 										))}
 									{data.categories.length > 3 && (
-										<Badge
-											variant={'secondary'}
-											className="rounded-sm px-1 font-normal"
-										>
+										<Badge className="rounded-sm px-1 font-normal bg-sunk text-ink-soft border-transparent">
 											+{data.categories.length - 3}
 										</Badge>
 									)}
@@ -101,26 +100,26 @@ export function SupplierProfile() {
 							) : null}
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Relationship</span>
-							<span>{data?.relationship}</span>
+							<span className="text-ink-faint">Relationship</span>
+							<span className="text-ink">{data?.relationship}</span>
 						</li>
 						<li className="flex flex-col gap-3">
-							<span className="text-muted-foreground">Remarks</span>
-							<span className="pl-3">{data?.remarks}</span>
+							<span className="text-ink-faint">Remarks</span>
+							<span className="pl-3 text-ink">{data?.remarks}</span>
 						</li>
 					</ul>
 				</div>
-				<Separator className="my-4" />
+				<Separator className="my-4 bg-line-soft" />
 
 				<div>
 					<ul className="grid gap-3">
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Active Orders</span>
-							<span>10</span>
+							<span className="text-ink-faint">Active Orders</span>
+							<span className="text-ink">10</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Total Orders</span>
-							<span>1000</span>
+							<span className="text-ink-faint">Total Orders</span>
+							<span className="text-ink">1000</span>
 						</li>
 					</ul>
 				</div>

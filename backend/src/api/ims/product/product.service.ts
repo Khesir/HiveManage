@@ -8,11 +8,12 @@ import {
   SQL,
   inArray,
   like,
+  or,
   InferSelectModel,
   gt,
 } from 'drizzle-orm';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { StorageService } from '@/lib/storage.service';
 import { SchemaType } from '@/drizzle/schema/type';
 import { CreateProduct, UpdateProduct } from './product.model';
 import {
@@ -24,6 +25,8 @@ import {
   serializeProduct,
   orderProduct,
   order,
+  location,
+  productLocationStock,
 } from '@/drizzle/schema/ims';
 import { productCategory } from '@/drizzle/schema/ims/schema/product/productCategory.schema';
 import { productSupplier } from '@/drizzle/schema/ims/schema/product/productSupplier.schema';
@@ -33,11 +36,11 @@ import { employeeLog } from '@/drizzle/schema/records/schema/employeeLog';
 
 export class ProductService {
   private db: PostgresJsDatabase<SchemaType>;
-  private supabaseService: SupabaseService;
+  private storageService: StorageService;
 
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
-    this.supabaseService = SupabaseService.getInstance();
+    this.storageService = StorageService.getInstance();
   }
 
   async createProduct(
@@ -48,7 +51,7 @@ export class ProductService {
       // Create file
       let filepath = undefined;
       if (file) {
-        filepath = await this.supabaseService.uploadImageToBucket(file);
+        filepath = await this.storageService.uploadImage(file);
       }
       // Product Creation
       const [newProduct] = await tx
@@ -74,6 +77,20 @@ export class ProductService {
         }));
 
         await tx.insert(productCategory).values(categoriesToInsert);
+      }
+      // Per ADR-0001: initialize a zeroed stock row for every active Location
+      // so quantity can always be resolved per-Location instead of globally.
+      const activeLocations = await tx
+        .select({ location_id: location.location_id })
+        .from(location)
+        .where(isNull(location.deleted_at));
+      if (activeLocations.length > 0) {
+        await tx.insert(productLocationStock).values(
+          activeLocations.map(({ location_id }) => ({
+            product_id: newProduct.product_id,
+            location_id,
+          })),
+        );
       }
       // Logging Data
       const empData = await tx
@@ -203,13 +220,14 @@ export class ProductService {
         }
 
         if (file) {
-          const filepath = await this.supabaseService.uploadImageToBucket(file);
+          const filepath = await this.storageService.uploadImage(file);
 
           await tx
             .update(product)
             .set({
               img_url: filepath,
               name: data.name,
+              sku: data.sku,
               is_serialize: data.is_serialize,
               status: data.status,
             })
@@ -219,6 +237,7 @@ export class ProductService {
             .update(product)
             .set({
               name: data.name,
+              sku: data.sku,
               is_serialize: data.is_serialize,
               status: data.status,
             })
@@ -262,10 +281,18 @@ export class ProductService {
     is_rent: boolean,
     is_service: boolean,
     no_pagination: boolean,
+    location_id: number | undefined,
   ) {
     const conditions = [isNull(product.deleted_at)];
     if (product_name) {
-      conditions.push(like(product.name, `%${product_name}%`));
+      // Matches either the product name or sku, so the same search field
+      // supports typed product-name search and barcode-scanner SKU input.
+      conditions.push(
+        or(
+          like(product.name, `%${product_name}%`),
+          like(product.sku, `%${product_name}%`),
+        )!,
+      );
     }
     if (status) {
       conditions.push(
@@ -303,6 +330,9 @@ export class ProductService {
     const categoryByProduct = await this.getCategoryByProduct();
     const supplierByProduct = await this.getSupplierbyProduct();
     const orderByProduct = await this.getOrderByProduct();
+    const locationStockByProduct = location_id
+      ? await this.getLocationStockByProduct(productIds, location_id)
+      : undefined;
 
     const productWithDetails = result
       .filter((row) => {
@@ -328,9 +358,45 @@ export class ProductService {
         product_categories: categoryByProduct.get(row.product.product_id) || [],
         product_suppliers: supplierByProduct.get(row.product.product_id) || [],
         product_orders: orderByProduct.get(row.product.product_id) || [],
+        // Location-scoped quantity buckets for the requested Location, per
+        // ADR-0001 / issue 007. `undefined` when no location_id was passed
+        // (callers fall back to the global product.* columns).
+        location_stock: locationStockByProduct?.get(row.product.product_id),
       }));
 
     return { totalData, productWithDetails };
+  }
+
+  // Per ADR-0001: resolves quantity per-Location rather than relying on the
+  // global columns on `product`, which are only a legacy fallback.
+  private async getLocationStockByProduct(
+    productIds: number[],
+    location_id: number,
+  ): Promise<Map<number, InferSelectModel<typeof productLocationStock>>> {
+    const result =
+      productIds.length === 0
+        ? []
+        : await this.db
+            .select()
+            .from(productLocationStock)
+            .where(
+              and(
+                isNull(productLocationStock.deleted_at),
+                eq(productLocationStock.location_id, location_id),
+                inArray(productLocationStock.product_id, productIds),
+              ),
+            );
+
+    const stockByProduct = new Map<
+      number,
+      InferSelectModel<typeof productLocationStock>
+    >();
+    result.forEach((row) => {
+      if (row.product_id !== null) {
+        stockByProduct.set(row.product_id, row);
+      }
+    });
+    return stockByProduct;
   }
 
   async getProductById(product_id: number) {

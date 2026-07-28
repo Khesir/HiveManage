@@ -8,6 +8,7 @@ import {
 	Form,
 } from '@/components/ui/form';
 import {Input} from '@/components/ui/input';
+import {Checkbox} from '@/components/ui/checkbox';
 import {
 	Select,
 	SelectContent,
@@ -22,12 +23,13 @@ import {
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useEffect, useState} from 'react';
 import {useForm} from 'react-hook-form';
-import {ApiRequest, request} from '@/api/axios';
+import {ApiRequest, PaginationResponse, request} from '@/api/axios';
 import {Department} from '../../_components/validation/department';
 import {Designation} from '../../_components/validation/designation';
 import {Position} from '../../_components/validation/position';
 import {Button} from '@/components/ui/button';
 import {Role} from '../../_components/validation/role';
+import {Location} from '@/components/validation/location';
 import {appendFormData} from '@/lib/util/utils';
 import {AxiosError} from 'axios';
 import {toast} from 'sonner';
@@ -42,6 +44,7 @@ export function CreateEmployeeForm() {
 	const [designation, setDesignation] = useState<Designation[]>([]);
 	const [position, setPosition] = useState<Position[]>([]);
 	const [roles, setRoles] = useState<Role[]>([]);
+	const [locations, setLocations] = useState<Location[]>([]);
 
 	useEffect(() => {
 		setLoading(true);
@@ -52,11 +55,16 @@ export function CreateEmployeeForm() {
 					designationResponse,
 					positionResponse,
 					roleResponse,
+					locationResponse,
 				] = await Promise.all([
 					request<ApiRequest<Department>>('GET', '/api/v1/ems/department'),
 					request<ApiRequest<Designation>>('GET', '/api/v1/ems/designation'),
 					request<ApiRequest<Position>>('GET', '/api/v1/ems/position'),
 					request<ApiRequest<Role>>('GET', '/api/v1/ems/roles'),
+					request<PaginationResponse<Location>>(
+						'GET',
+						'/api/v1/ims/location?no_pagination=true',
+					),
 				]);
 				setDepartment(
 					Array.isArray(departmentResponse.data)
@@ -78,6 +86,7 @@ export function CreateEmployeeForm() {
 						? roleResponse.data
 						: [roleResponse.data],
 				);
+				setLocations(locationResponse.data);
 			} catch (e) {
 				console.log(e);
 				if (e instanceof Error) {
@@ -111,6 +120,7 @@ export function CreateEmployeeForm() {
 		employment_information_employee_type: '',
 		employment_information_employee_status: '',
 		employee_role_role_id: undefined as number | undefined,
+		location_ids: [] as number[],
 	};
 
 	const form = useForm<EmployeeFormSchema>({
@@ -606,6 +616,52 @@ export function CreateEmployeeForm() {
 													))}
 												</SelectContent>
 											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+						</div>
+						<div className="flex flex-col gap-5">
+							<p className="text-lg font-semibold">Locations</p>
+							<div className="px-5">
+								<FormField
+									control={form.control}
+									name="location_ids"
+									render={({field}) => (
+										<FormItem>
+											<FormLabel>
+												Assigned locations (leave empty for no location access)
+											</FormLabel>
+											<div className="flex flex-wrap gap-4">
+												{locations.map((loc) => {
+													const checked = (field.value ?? []).includes(
+														loc.location_id!,
+													);
+													return (
+														<label
+															key={loc.location_id}
+															className="flex items-center gap-2 text-sm"
+														>
+															<Checkbox
+																disabled={loading}
+																checked={checked}
+																onCheckedChange={(isChecked) => {
+																	const current = field.value ?? [];
+																	field.onChange(
+																		isChecked
+																			? [...current, loc.location_id]
+																			: current.filter(
+																					(id) => id !== loc.location_id,
+																				),
+																	);
+																}}
+															/>
+															{loc.name}
+														</label>
+													);
+												})}
+											</div>
 											<FormMessage />
 										</FormItem>
 									)}

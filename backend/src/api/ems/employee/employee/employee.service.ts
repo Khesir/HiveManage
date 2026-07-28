@@ -2,7 +2,7 @@ import { asc, desc, eq, isNull, and, sql, like, or } from 'drizzle-orm';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js/driver';
 
 import { CreateEmployee, UpdateEmployee } from './employee.model';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { StorageService } from '@/lib/storage.service';
 import { SchemaType } from '@/drizzle/schema/type';
 import {
   employee,
@@ -11,15 +11,16 @@ import {
   department,
   designation,
   employeeRoles,
+  employeeLocation,
 } from '@/drizzle/schema/ems';
 
 export class EmployeeService {
   private db: PostgresJsDatabase<SchemaType>;
-  private supabaseSerivce: SupabaseService;
+  private storageService: StorageService;
 
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
-    this.supabaseSerivce = SupabaseService.getInstance();
+    this.storageService = StorageService.getInstance();
   }
   async getAllEmployee(
     limit: number,
@@ -123,6 +124,17 @@ export class EmployeeService {
         eq(designation.designation_id, employmentInformation.designation_id),
       );
 
+    const locationLinks = await this.db
+      .select({ location_id: employeeLocation.location_id })
+      .from(employeeLocation)
+      .where(
+        and(
+          eq(employeeLocation.employee_id, paramsId),
+          isNull(employeeLocation.deleted_at),
+        ),
+      );
+    const location_ids = locationLinks.map((link) => link.location_id);
+
     const employeeWithRelatedData = result.map((row) => ({
       employee: row.employee,
       personal_information: row.personal_info,
@@ -135,6 +147,7 @@ export class EmployeeService {
           ...row.designation,
         },
       },
+      location_ids,
     }));
     return employeeWithRelatedData;
   }
@@ -159,8 +172,9 @@ export class EmployeeService {
         position_id: data.position_id ? Number(data.position_id) : undefined,
       };
       delete empNewData['role_id'];
+      delete empNewData['location_ids'];
       if (file) {
-        filePath = await this.supabaseSerivce.uploadImageToBucket(file);
+        filePath = await this.storageService.uploadImage(file);
         empNewData['profile_link'] = filePath;
       } else if (data.remove_image === 'true') {
         empNewData['profile_link'] = undefined;
@@ -170,6 +184,22 @@ export class EmployeeService {
         .update(employee)
         .set(empNewData)
         .where(eq(employee.employee_id, paramsId));
+
+      // Reassign locations (Admin-only, enforced by the /ems route gate) —
+      // undefined means the caller didn't touch this field, so leave as-is.
+      if (data.location_ids !== undefined) {
+        await tx
+          .delete(employeeLocation)
+          .where(eq(employeeLocation.employee_id, paramsId));
+        if (data.location_ids.length > 0) {
+          await tx.insert(employeeLocation).values(
+            data.location_ids.map((location_id) => ({
+              employee_id: paramsId,
+              location_id,
+            })),
+          );
+        }
+      }
     });
   }
 

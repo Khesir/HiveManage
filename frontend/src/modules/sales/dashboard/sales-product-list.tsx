@@ -3,7 +3,6 @@ import {useEffect, useState} from 'react';
 import {Product} from '../../../components/validation/product';
 import {useSearchParams} from 'react-router-dom';
 import {Category} from '@/components/validation/category';
-import {columns} from './sales-product-columns';
 import {SalesProductTable} from './sales-product-table';
 
 export default function SalesProductList() {
@@ -44,10 +43,8 @@ export default function SalesProductList() {
 
 	return (
 		<SalesProductTable
-			columns={columns}
 			categories={categories}
 			data={products}
-			searchKey={'name'}
 			pageCount={pageCount}
 		/>
 	);

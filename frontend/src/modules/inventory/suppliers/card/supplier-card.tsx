@@ -31,22 +31,25 @@ export function SupplierCard() {
 	return (
 		<Card
 			x-chunk="dashboard-05-chunk-1"
-			className="flex-1 relative overflow-hidden flex flex-col justify-center"
+			className="flex-1 relative overflow-hidden flex flex-col justify-center border-line bg-paper"
 		>
 			<CardHeader className="pb-2">
-				<CardDescription>Suppliers</CardDescription>
+				<CardDescription className="text-ink-faint">Suppliers</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<CardTitle className="text-4xl">{supplier.length}</CardTitle>
-				{/* <div className="text-xs text-muted-foreground">15 are listed</div> */}
+				<CardTitle className="text-4xl text-ink">{supplier.length}</CardTitle>
+				{/* <div className="text-xs text-ink-faint">15 are listed</div> */}
 			</CardContent>
 			<CardFooter className="space-x-3">
-				<Button onClick={() => navigate('suppliers')}>
+				<Button
+					onClick={() => navigate('suppliers')}
+					className="bg-brand-accent text-paper hover:bg-brand-accent/90"
+				>
 					<Users2 className="mr-2 h-4 w-4" />
 					View Suppliers
 				</Button>
 			</CardFooter>
-			<Users2 className="absolute w-[250px] h-[250px] -bottom-5 -right-20 text-slate-700" />
+			<Users2 className="absolute w-[250px] h-[250px] -bottom-5 -right-20 text-line" />
 		</Card>
 	);
 }

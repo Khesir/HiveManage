@@ -14,15 +14,16 @@ HiveManage is an all-in-one Business Management System designed to centralize op
 - 📊 Dashboard overview
 
 ---
+
 ## 🛠 Tech Stack
 
-| Layer     | Tech Used                                 |
-|-----------|--------------------------------------------|
-| Frontend  | React + Vite, Tailwind CSS, ShadCN UI      |
-| Backend   | NestJS, MySQL, Drizzle ORM                 |
-| Desktop   | Electron                                   |
-| Docs/API  | Swagger, Zod, YAML                         |
-| State     | Zustand                                    |
+| Layer    | Tech Used                                     |
+| -------- | ---------------------------------------------- |
+| Frontend | React + Vite, Tailwind CSS, ShadCN UI          |
+| Backend  | Express + TypeScript, PostgreSQL, Drizzle ORM |
+| Desktop  | Electron                                      |
+| Docs/API | Zod, JWT                                      |
+| State    | Zustand                                       |
 
 ---
 
@@ -34,17 +35,27 @@ HiveManage is an all-in-one Business Management System designed to centralize op
 git clone https://github.com/your-username/hivemanage.git
 cd hivemanage
 ```
-### Install & Run Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
 
 ### Install & Run Backend
+
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) for the local PostgreSQL container.
+
 ```bash
 cd backend
 npm install
+cp .env.sample .env   # fill in DATABASE_URL, POSTGRES_*, JWT_SECRET, etc.
+npm run db:start      # start local Postgres via docker-compose
+npm run db:migrate
+npm run db:seed        # optional: sample data
+npm run dev
+```
+
+### Install & Run Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.sample .env   # set BASE_URL to point at the backend
 npm run dev
 ```
 

@@ -11,7 +11,10 @@ const breadcrubItems = [
 
 export default function CreateJoborderPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Create a new job order"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<CreateJoborderSection />
 		</ContentLayout>

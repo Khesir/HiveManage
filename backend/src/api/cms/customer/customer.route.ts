@@ -23,6 +23,13 @@ customerRoute.get(
 );
 log.info('GET /customer/:customer_id set');
 
+customerRoute.get(
+  '/:customer_id/summary',
+  validateCustomerID,
+  customerController.getCustomerSummary.bind(customerController),
+);
+log.info('GET /customer/:customer_id/summary set');
+
 customerRoute.post(
   '/',
   [validateRequest({ body: CreateCustomer })],

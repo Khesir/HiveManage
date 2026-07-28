@@ -26,7 +26,7 @@ import {
 	SelectValue,
 } from '@/components/ui/select';
 import {Button} from '@/components/ui/button';
-import {ChevronLeftIcon, ChevronRightIcon, Plus} from 'lucide-react';
+import {ChevronLeftIcon, ChevronRightIcon} from 'lucide-react';
 import {DoubleArrowLeftIcon, DoubleArrowRightIcon} from '@radix-ui/react-icons';
 import {Service} from '@/components/validation/service';
 import {
@@ -37,6 +37,7 @@ import {
 import {Separator} from '@/components/ui/separator';
 import {Badge} from '@/components/ui/badge';
 import useServiceFormStore from '../_components/use-service-hook';
+import {JoborderModal} from '../_components/dialogue/joborder-modal';
 
 interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[];
@@ -231,10 +232,7 @@ export function ServiceTable<TData extends Service, TValue>({
 					</div>
 				</div>
 				<div className="flex gap-3">
-					<Button onClick={() => navigate('create')}>
-						<Plus className="mr-2 h-4 w-4" />
-						Add Service
-					</Button>
+					<JoborderModal />
 				</div>
 			</div>
 			<ScrollArea className="h-[calc(90vh-220px)] rounded-md border">

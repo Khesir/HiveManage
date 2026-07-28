@@ -15,7 +15,7 @@ export function ViewCustomerDetails() {
 				title={'Customer Details'}
 				description={'Customer all necessary data breakdown'}
 			/>
-			<Separator />
+			<Separator className="bg-line-soft" />
 			<Tabs defaultValue="Active">
 				<TabsList>
 					<TabsTrigger value="Active">Active Service</TabsTrigger>

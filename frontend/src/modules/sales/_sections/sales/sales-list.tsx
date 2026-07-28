@@ -1,25 +1,35 @@
-import {Heading} from '@/components/ui/heading';
-import {useSearchParams} from 'react-router-dom';
-import ServiceList from '../../sales/sales-list';
-import {Separator} from '@/components/ui/separator';
+import {useNavigate, useSearchParams} from 'react-router-dom';
+import {Plus} from 'lucide-react';
+import SalesList from '../../sales/sales-list';
 import {SalesReportDialog} from '../../_components/reports/sales-report-dialog';
 
 export default function SalesListSection() {
+	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 
 	return (
-		<div className="flex flex-col sm:gap-4">
-			<div className="flex flex-col gap-4">
-				<div className="flex justify-between">
-					<Heading
-						title={`Sales Records`}
-						description="Overall Transaction Sale Records"
-					/>
-					<SalesReportDialog />
+		<div className="flex max-w-none w-full flex-col gap-[18px]">
+			<div className="flex items-center justify-between">
+				<div>
+					<div className="text-[20px] font-extrabold tracking-tight text-ink">
+						Sales
+					</div>
+					<div className="mt-0.5 text-[13px] font-medium text-ink-faint">
+						Transaction history across all handlers
+					</div>
 				</div>
-				<Separator />
+				<div className="flex items-center gap-2.5">
+					<SalesReportDialog />
+					<button
+						onClick={() => navigate('../create')}
+						className="flex items-center gap-1.5 rounded-[10px] bg-ink px-4 py-2 text-[13px] font-bold text-paper hover:opacity-90"
+					>
+						<Plus className="h-3.5 w-3.5" />
+						New Sale
+					</button>
+				</div>
 			</div>
-			<ServiceList searchParams={searchParams} />
+			<SalesList searchParams={searchParams} />
 		</div>
 	);
 }

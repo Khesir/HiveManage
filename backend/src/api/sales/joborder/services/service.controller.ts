@@ -72,6 +72,9 @@ export class ServiceController {
         user_id,
         assigned,
         joborder_id,
+        device_type,
+        issue_description,
+        line_items,
       } = req.body;
       const data = await this.servicesService.createServices({
         service_type_id,
@@ -83,6 +86,9 @@ export class ServiceController {
         user_id,
         assigned,
         joborder_id,
+        device_type,
+        issue_description,
+        line_items,
       });
       res.status(200).json({ status: 'Success', data: data });
     } catch (error) {
@@ -106,6 +112,8 @@ export class ServiceController {
         service_status,
         total_price_cost,
         joborder_id,
+        device_type,
+        issue_description,
       } = req.body;
 
       await this.servicesService.updateService(
@@ -117,6 +125,8 @@ export class ServiceController {
           service_status,
           total_price_cost,
           joborder_id,
+          device_type,
+          issue_description,
         },
         Number(service_id),
       );

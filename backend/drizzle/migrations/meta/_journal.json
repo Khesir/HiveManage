@@ -8,6 +8,62 @@
       "when": 1747700612455,
       "tag": "0000_fantastic_jackpot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1753321843481,
+      "tag": "0001_natural_kabuki",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1753420696120,
+      "tag": "0002_overjoyed_sphinx",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1753558251206,
+      "tag": "0003_naive_ma_gnuci",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1753558825124,
+      "tag": "0004_overconfident_tarantula",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1753561832832,
+      "tag": "0005_silent_mandrill",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785121000000,
+      "tag": "0006_job_order_line_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1785130000000,
+      "tag": "0007_add_must_reset_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1785245277611,
+      "tag": "0008_brief_ink",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,10 @@ const breadcrubItems = [
 
 export default function SupplierPage() {
 	return (
-		<ContentLayout title={'PC BEE Management Systems'}>
+		<ContentLayout
+			title={'HiveManage Management Systems'}
+			subtitle="Supplier directory and contact details"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<SupplierListView />
 		</ContentLayout>

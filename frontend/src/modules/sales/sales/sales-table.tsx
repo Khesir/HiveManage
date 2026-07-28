@@ -1,23 +1,13 @@
 import {useCallback, useEffect, useState} from 'react';
 import {
-	ColumnDef,
-	flexRender,
 	getCoreRowModel,
 	getFilteredRowModel,
 	getPaginationRowModel,
-	Row,
 	useReactTable,
-} from '@tanstack/react-table'; // Adjust the import path based on your project setup
+} from '@tanstack/react-table';
 import {useLocation, useNavigate, useSearchParams} from 'react-router-dom';
-import {ScrollArea, ScrollBar} from '@/components/ui/scroll-area';
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '@/components/ui/table';
+import {ChevronLeftIcon, ChevronRightIcon, MoreVertical} from 'lucide-react';
+import {DoubleArrowLeftIcon, DoubleArrowRightIcon} from '@radix-ui/react-icons';
 import {
 	Select,
 	SelectContent,
@@ -25,35 +15,83 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {Button} from '@/components/ui/button';
-import {ChevronLeftIcon, ChevronRightIcon} from 'lucide-react';
-import {DoubleArrowLeftIcon, DoubleArrowRightIcon} from '@radix-ui/react-icons';
 import useSales from '../_components/hooks/use-sales';
 import {Sales} from '@/components/validation/sales';
+import {dateParser} from '@/lib/util/utils';
+import {VoidSaleDialog} from './_components/void-sale-dialog';
 
-interface DataTableProps<TData, TValue> {
-	columns: ColumnDef<TData, TValue>[];
-	data: TData[];
-	pageSizecategorys?: number[];
+interface Props {
+	data: Sales[];
 	pageCount: number;
-	searchParams?: {
-		[key: string]: string | string[] | undefined;
+	pageSizecategorys?: number[];
+}
+
+const STATUS_STYLES: Record<string, string> = {
+	Completed: 'bg-success-soft text-success',
+	'Partially Completed': 'bg-warning-soft text-warning',
+	Pending: 'bg-warning-soft text-warning',
+	Cancelled: 'bg-danger-soft text-danger',
+};
+
+// Cycled by name so each handler gets a stable, distinct avatar tint.
+const AVATAR_TINTS = [
+	'bg-brand-accent-soft text-brand-accent',
+	'bg-success-soft text-success',
+	'bg-warning-soft text-warning',
+	'bg-danger-soft text-danger',
+];
+
+function avatarTint(name: string): string {
+	const hash = name
+		.split('')
+		.reduce((sum, char) => sum + char.charCodeAt(0), 0);
+	return AVATAR_TINTS[hash % AVATAR_TINTS.length];
+}
+
+function handlerName(sale: Sales): string {
+	const employee = sale.employee;
+	if (!employee) return 'Unassigned';
+	return `${employee.firstname} ${employee.lastname}`.trim();
+}
+
+function productSummary(sale: Sales): {label: string; itemCount: number} {
+	const items = sale.salesItems ?? [];
+	const itemCount = items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+	if (items.length === 0) {
+		return {label: 'No items', itemCount: 0};
+	}
+	const firstName = items[0].product?.name ?? 'Item';
+	const extra = items.length - 1;
+	return {
+		label: extra > 0 ? `${firstName} +${extra}` : firstName,
+		itemCount,
 	};
 }
-// type SelectedValue = {
-// 	id: number; // Selected ID
-// 	name: string; // Selected name
-// };
-export function SalesTable<TData extends Sales, TValue>({
-	columns,
+
+// Grid template shared by the header row and every sale row so columns line
+// up exactly (design: ID 0.6fr | CUSTOMER 1.6fr | STATUS 1fr | PRODUCT SOLD
+// 1.4fr | TOTAL 1fr | HANDLED BY 1.4fr | CREATED 1fr | kebab 0.7fr).
+const ROW_GRID = '0.6fr 1.6fr 1fr 1.4fr 1fr 1.4fr 1fr 0.7fr';
+
+export function SalesTable({
 	data,
 	pageCount,
 	pageSizecategorys = [10, 20, 30, 40, 50],
-}: DataTableProps<TData, TValue>) {
+}: Props) {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
-	// Search Params
+	const [voidedIds, setVoidedIds] = useState<Set<number>>(new Set());
+	const [saleToVoid, setSaleToVoid] = useState<Sales | null>(null);
+
 	const page = searchParams.get('page') || '1';
 	const pageAsNumber = Number(page);
 	const fallbackPage =
@@ -79,7 +117,6 @@ export function SalesTable<TData extends Sales, TValue>({
 		[searchParams],
 	);
 
-	// State for table pagination
 	const [{pageIndex, pageSize}, setPagination] = useState({
 		pageIndex: fallbackPage - 1,
 		pageSize: fallBackPerPage,
@@ -95,10 +132,9 @@ export function SalesTable<TData extends Sales, TValue>({
 		);
 	}, [pageIndex, pageSize, navigate, location.pathname, createQueryString]);
 
-	// Initialize the table
 	const table = useReactTable({
 		data,
-		columns,
+		columns: [],
 		pageCount: pageCount ?? -1,
 		getCoreRowModel: getCoreRowModel(),
 		getFilteredRowModel: getFilteredRowModel(),
@@ -111,137 +147,171 @@ export function SalesTable<TData extends Sales, TValue>({
 		manualFiltering: true,
 	});
 
-	// Set the first employee data to Zustand on initial render
+	// Set the first sale data to Zustand on initial render
 	useEffect(() => {
 		if (data.length > 0) {
-			const rdata: Sales = data[0];
-			useSales.getState().setSale(rdata);
+			useSales.getState().setSale(data[0]);
 		}
 	}, [data]);
 
-	// This handles the employee viewing by click
-	const handleRowClick = (row: Row<TData>) => {
-		// Access the data of the clicked row
-		const rowData: Sales = row.original;
-
-		// Do something with the row data
-		useSales.getState().setSale(rowData);
+	const handleView = (sale: Sales) => {
+		useSales.getState().setSale(sale);
+		navigate(`view/${sale.sales_id}`);
 	};
 
-	// ====================================================================================
-	// Search Funtion
-	// Debounced search value to avoid triggering requests too frequently
-	// // Update the URL with the search query when the searchValue changes
-	useEffect(() => {
-		navigate(
-			`${location.pathname}?${createQueryString({
-				page: pageIndex + 1, // Preserve current page instead of resetting
-				limit: pageSize,
-			})}`,
-			{replace: true},
-		);
-	}, [
-		pageSize,
-		pageIndex, // Add pageIndex here
-		navigate,
-		location.pathname,
-		createQueryString,
-	]);
+	const handleVoided = (salesId: number) => {
+		setVoidedIds((prev) => new Set(prev).add(salesId));
+	};
 
-	// Filter
+	const visibleData = data.filter(
+		(sale) => sale.sales_id === undefined || !voidedIds.has(sale.sales_id),
+	);
 
-	// TODO: Command Dynamic Filter
-	// const [selectedValues, setSelectedValues] = useState<Set<SelectedValue>>(
-	// 	new Set(),
-	// );
-	// const handleSelect = (id: number, name: string) => {
-	// 	setSelectedValues((prevSet) => {
-	// 		const newSet = new Set(prevSet);
-	// 		const isSelected = Array.from(newSet).some((item) => item.id === id);
-
-	// 		if (isSelected) {
-	// 			// Remove item if it exists
-	// 			newSet.forEach((item) => {
-	// 				if (item.id === id) newSet.delete(item);
-	// 			});
-	// 		} else {
-	// 			// Add new item
-	// 			newSet.add({id, name});
-	// 		}
-
-	// 		return newSet;
-	// 	});
-	// };
-	// const selectedValuesArray = Array.from(selectedValues);
-
-	// const resetFilter = () => {
-	// 	setSelectedValues(new Set());
-	// };
 	return (
-		<>
-			<div className="flex justify-between gap-3 md:gap-0"></div>
-			<ScrollArea className="h-[calc(81vh-220px)] rounded-md border">
-				<Table className="relative">
-					<TableHeader>
-						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
-								{headerGroup.headers.map((header) => {
-									return (
-										<TableHead key={header.id}>
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext(),
-													)}
-										</TableHead>
-									);
-								})}
-							</TableRow>
-						))}
-					</TableHeader>
-					<TableBody>
-						{table.getRowModel().rows?.length ? (
-							table.getRowModel().rows.map((row) => (
-								<TableRow
-									key={row.id}
-									onClick={() => handleRowClick(row)}
-									style={{cursor: 'pointer'}}
-									data-state={row.getIsSelected() && 'selected'}
+		<div className="flex flex-col gap-4">
+			<div className="overflow-hidden rounded-2xl border border-line bg-paper">
+				<div
+					className="grid gap-3 border-b border-line bg-sunk px-5 py-3 text-[11px] font-extrabold tracking-wide text-ink-faint"
+					style={{gridTemplateColumns: ROW_GRID}}
+				>
+					<div>ID</div>
+					<div>CUSTOMER</div>
+					<div>STATUS</div>
+					<div>PRODUCT SOLD</div>
+					<div>TOTAL</div>
+					<div>HANDLED BY</div>
+					<div>CREATED</div>
+					<div></div>
+				</div>
+
+				{visibleData.map((sale) => {
+					const status = (sale.status as string) ?? 'Pending';
+					const statusStyle = STATUS_STYLES[status] ?? 'bg-sunk text-ink-soft';
+					const handler = handlerName(sale);
+					const {label: productLabel, itemCount} = productSummary(sale);
+					const customerName =
+						sale.customer && Object.keys(sale.customer).length !== 0
+							? `${sale.customer.firstname} ${sale.customer.lastname}`.trim()
+							: 'No Selected Customer';
+
+					return (
+						<div
+							key={sale.sales_id}
+							className="grid items-center gap-3 border-b border-line-soft px-5 py-3.5 last:border-b-0 hover:bg-sunk"
+							style={{gridTemplateColumns: ROW_GRID}}
+						>
+							<div
+								onClick={() => handleView(sale)}
+								className="cursor-pointer text-[12.5px] font-bold text-ink-faint"
+							>
+								#{sale.sales_id}
+							</div>
+							<div
+								onClick={() => handleView(sale)}
+								className="cursor-pointer truncate text-[13.5px] font-bold text-ink"
+							>
+								{customerName}
+							</div>
+							<div onClick={() => handleView(sale)} className="cursor-pointer">
+								<span
+									className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-bold ${statusStyle}`}
 								>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</TableCell>
-									))}
-								</TableRow>
-							))
-						) : (
-							<TableRow>
-								<TableCell
-									colSpan={columns.length}
-									className="h-24 text-center"
+									<span className="h-1.5 w-1.5 rounded-full bg-current" />
+									{status}
+								</span>
+							</div>
+							<div
+								onClick={() => handleView(sale)}
+								className="cursor-pointer truncate text-[13px] font-medium text-ink-soft"
+							>
+								{productLabel}{' '}
+								<span className="text-[11.5px] text-ink-faint">
+									({itemCount} pcs)
+								</span>
+							</div>
+							<div
+								onClick={() => handleView(sale)}
+								className="cursor-pointer text-[13.5px] font-extrabold text-ink"
+							>
+								₱{(sale.total_price ?? 0).toLocaleString()}
+							</div>
+							<div
+								onClick={() => handleView(sale)}
+								className="flex cursor-pointer items-center gap-2"
+							>
+								<div
+									className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${avatarTint(handler)}`}
 								>
-									No results.
-								</TableCell>
-							</TableRow>
-						)}
-					</TableBody>
-				</Table>
-				<ScrollBar orientation="horizontal" />
-			</ScrollArea>
-			<div className="flex flex-col items-center justify-end gap-2 space-x-2 py-4 sm:flex-row">
+									{handler.charAt(0).toUpperCase()}
+								</div>
+								<span className="truncate text-[12.5px] font-semibold text-ink-soft">
+									{handler}
+								</span>
+							</div>
+							<div
+								onClick={() => handleView(sale)}
+								className="cursor-pointer text-[12.5px] font-semibold text-ink-faint"
+							>
+								{dateParser(sale.created_at ?? '')}
+							</div>
+							<div
+								className="flex justify-end"
+								onClick={(event) => event.stopPropagation()}
+							>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<button className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-ink-soft hover:bg-sunk">
+											<MoreVertical className="h-3.5 w-3.5" />
+										</button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent
+										align="end"
+										className="w-[140px] border-line bg-paper p-1"
+									>
+										<DropdownMenuItem
+											className="cursor-pointer text-ink-soft"
+											onClick={() => handleView(sale)}
+										>
+											View
+										</DropdownMenuItem>
+										<DropdownMenuSeparator className="bg-line" />
+										<DropdownMenuItem
+											className="cursor-pointer text-danger focus:text-danger"
+											onClick={() => setSaleToVoid(sale)}
+										>
+											Void sale
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</div>
+						</div>
+					);
+				})}
+
+				{visibleData.length === 0 && (
+					<div className="px-5 py-10 text-center text-[13px] font-semibold text-ink-faint">
+						No sales recorded yet.
+					</div>
+				)}
+			</div>
+
+			<VoidSaleDialog
+				sale={saleToVoid}
+				open={saleToVoid !== null}
+				onOpenChange={(open) => {
+					if (!open) setSaleToVoid(null);
+				}}
+				onVoided={handleVoided}
+			/>
+
+			<div className="flex flex-col items-center justify-end gap-2 space-x-2 sm:flex-row">
 				<div className="flex w-full items-center justify-between">
-					<div className="flex-1 text-sm text-muted-foreground">
-						{table.getFilteredSelectedRowModel().rows.length} of{' '}
-						{table.getFilteredRowModel().rows.length} row(s) selected.
+					<div className="flex-1 text-sm text-ink-faint">
+						{data.length} sale(s) on this page.
 					</div>
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
 						<div className="flex items-center space-x-2">
-							<p className="whitespace-nowrap text-sm font-medium">
+							<p className="whitespace-nowrap text-sm font-medium text-ink-soft">
 								Rows per page
 							</p>
 							<Select
@@ -267,7 +337,7 @@ export function SalesTable<TData extends Sales, TValue>({
 					</div>
 				</div>
 				<div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-					<div className="flex w-[100px] items-center justify-center text-sm font-medium">
+					<div className="flex w-[100px] items-center justify-center text-sm font-medium text-ink-soft">
 						Page {table.getState().pagination.pageIndex + 1} of{' '}
 						{table.getPageCount()}
 					</div>
@@ -275,7 +345,7 @@ export function SalesTable<TData extends Sales, TValue>({
 						<Button
 							aria-label="Go to first page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 border-line p-0 hover:bg-sunk lg:flex"
 							onClick={() => table.setPageIndex(0)}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -284,7 +354,7 @@ export function SalesTable<TData extends Sales, TValue>({
 						<Button
 							aria-label="Go to previous page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 border-line p-0 hover:bg-sunk"
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -293,7 +363,7 @@ export function SalesTable<TData extends Sales, TValue>({
 						<Button
 							aria-label="Go to next page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 border-line p-0 hover:bg-sunk"
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
 						>
@@ -302,7 +372,7 @@ export function SalesTable<TData extends Sales, TValue>({
 						<Button
 							aria-label="Go to last page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 border-line p-0 hover:bg-sunk lg:flex"
 							onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 							disabled={!table.getCanNextPage()}
 						>
@@ -311,6 +381,6 @@ export function SalesTable<TData extends Sales, TValue>({
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

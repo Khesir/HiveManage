@@ -12,7 +12,10 @@ const breadcrubItems = [
 ];
 export default function ViewServicePage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Service ticket details and history"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<ViewService />
 		</ContentLayout>

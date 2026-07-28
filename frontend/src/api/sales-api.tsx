@@ -39,3 +39,21 @@ export const CreateSales = async (
 		return undefined;
 	}
 };
+
+export const VoidSales = async (salesId: number): Promise<boolean> => {
+	try {
+		await request<ApiRequest<Sales>>('DELETE', `/api/v1/sms/sales/${salesId}`);
+		toast.success('Sale voided successfully');
+		return true;
+	} catch (e) {
+		if (e instanceof Error) {
+			toast.error(e.toString());
+		} else if (e instanceof AxiosError) {
+			toast.error(e.response?.data as string);
+		} else {
+			toast.error('An unknown error occured');
+		}
+		console.log(e);
+		return false;
+	}
+};

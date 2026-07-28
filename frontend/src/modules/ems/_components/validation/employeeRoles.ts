@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {EmployeeWithDetails} from './employee';
 import {Role} from './role';
+import {Location} from '@/components/validation/location';
 
 export const employeeRolesSchema = z.object({
 	employee_roles_id: z.number().optional(),
@@ -18,6 +19,7 @@ export type EmployeeRolesWithDetails = {
 	employee: EmployeeWithDetails;
 	role: Role;
 	status: string;
+	locations: Location[];
 	created_at: string;
 	last_updated: string;
 	deleted_at: string;

@@ -1,5 +1,16 @@
 import {EmployeeBasicInformation} from '@/modules/ems/_components/validation/employee';
 
+export type AuditLogEntityType = 'Employee' | 'Product' | 'Service' | 'Order';
+
+export interface UnifiedAuditLog {
+	log_id: string;
+	entity_type: AuditLogEntityType;
+	entity_label: string;
+	action: string;
+	performed_by: EmployeeBasicInformation;
+	created_at: string;
+}
+
 export interface ProductLogs {
 	product_log_id: number;
 	product_id: number;

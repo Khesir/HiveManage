@@ -6,6 +6,7 @@ import {useParams, useSearchParams} from 'react-router-dom';
 import {ApiRequest, PaginationResponse, request} from '@/api/axios';
 import {Product} from '@/components/validation/product';
 import {InformationCard} from './information-card';
+import {StockByLocation} from './stock-by-location';
 
 import {ViewRecordTabs} from '../item-record-tabs';
 import {CreatePODialogue} from '../../_components/dialogue/create-po-dialogue';
@@ -149,6 +150,7 @@ export function ProductInformationTab() {
 					</div>
 				</div>
 			</div>
+			<StockByLocation product_id={id} />
 			<ViewRecordTabs
 				product_id={id}
 				searchParams={searchParams}

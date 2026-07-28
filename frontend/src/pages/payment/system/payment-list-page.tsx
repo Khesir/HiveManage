@@ -10,7 +10,10 @@ const breadcrubItems = [
 
 export default function PaymentListPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Payment records and transaction history"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<PaymentListSection />
 		</ContentLayout>

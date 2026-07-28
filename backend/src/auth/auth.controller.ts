@@ -16,24 +16,32 @@ export class AuthenticationController {
         email: req.body.email,
         password: req.body.password,
       });
-      res.status(200).json({ message: 'Login Sucessfull', data: result.data });
+      res.status(200).json({ message: 'Login Sucessfull', data: result });
     } catch (error) {
       console.log(error);
+      if (error instanceof Error && error.message === 'PASSWORD_RESET_REQUIRED') {
+        res.status(403).json({
+          message: 'PASSWORD_RESET_REQUIRED',
+          must_reset_password: true,
+        });
+        return;
+      }
       res.status(403).json({ message: 'Invalid Credentials' });
     }
   }
+
   async logout(req: Request, res: Response) {
-    try {
-      await this.authService.logout();
-      res.status(200).json({ message: 'Logout Sucessfull' });
-    } catch (error) {
-      console.log(error);
-      res.status(403).json({ message: 'Invalid Credentials' });
-    }
+    res.status(200).json({ message: 'Logout Sucessfull' });
   }
+
   async getUser(req: Request, res: Response) {
     try {
-      const user = await this.authService.getCurrentUser();
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw new Error('Missing or invalid Authorization header');
+      }
+      const token = authHeader.split(' ')[1];
+      const user = await this.authService.getCurrentUser(token);
 
       res.status(200).json({ data: user });
     } catch (error) {
@@ -41,16 +49,7 @@ export class AuthenticationController {
       res.status(403).json({ message: 'Unable to fetch user' });
     }
   }
-  async getSession(req: Request, res: Response) {
-    try {
-      const session = await this.authService.getCurrentSession();
 
-      res.status(200).json({ data: session });
-    } catch (error) {
-      console.log(error);
-      res.status(403).json({ message: 'Unable to fetch session' });
-    }
-  }
   async getAllUser(req: Request, res: Response, next: NextFunction) {
     const sort = (req.query.sort as string) || 'desc';
     const limit = parseInt(req.query.limit as string) || 10;

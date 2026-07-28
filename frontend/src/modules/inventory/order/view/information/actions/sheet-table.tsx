@@ -34,13 +34,16 @@ export function OrderLogsSheetTable<TData extends OrderLogs, TValue>({
 
 	return (
 		<>
-			<ScrollArea className="h-[calc(81vh-220px)] rounded-md border">
+			<ScrollArea className="h-[calc(81vh-220px)] rounded-lg border border-line bg-paper">
 				<Table className="relative">
 					<TableHeader>
 						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
+							<TableRow
+								key={headerGroup.id}
+								className="border-line-soft hover:bg-transparent"
+							>
 								{headerGroup.headers.map((header) => (
-									<TableHead key={header.id}>
+									<TableHead key={header.id} className="text-ink-faint bg-sunk">
 										{header.isPlaceholder
 											? null
 											: flexRender(
@@ -59,9 +62,10 @@ export function OrderLogsSheetTable<TData extends OrderLogs, TValue>({
 									key={row.id}
 									style={{cursor: 'pointer'}}
 									data-state={row.getIsSelected() && 'selected'}
+									className="border-line-soft hover:bg-sunk"
 								>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="text-ink">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext(),
@@ -74,7 +78,7 @@ export function OrderLogsSheetTable<TData extends OrderLogs, TValue>({
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center"
+									className="h-24 text-center text-ink-faint"
 								>
 									No results.
 								</TableCell>

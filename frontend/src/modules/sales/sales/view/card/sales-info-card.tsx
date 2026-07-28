@@ -1,68 +1,109 @@
-import {Badge} from '@/components/ui/badge';
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import {Separator} from '@/components/ui/separator';
 import {Sales} from '@/components/validation/sales';
 
 interface Props {
 	data: Sales;
 }
+
+const STATUS_STYLES: Record<string, string> = {
+	Completed: 'bg-success-soft text-success',
+	'Partially Completed': 'bg-warning-soft text-warning',
+	Pending: 'bg-warning-soft text-warning',
+	Cancelled: 'bg-danger-soft text-danger',
+};
+
 export function SalesInfoCard({data}: Props) {
+	const status = (data.status as string) ?? 'Pending';
+	const statusStyle = STATUS_STYLES[status] ?? 'bg-sunk text-ink-soft';
+
 	return (
-		<Card className="overflow-hidden" x-chunk="dashboard-05-chunk-4">
-			<CardHeader className="flex flex-row items-start bg-muted/50">
+		<div className="overflow-hidden rounded-2xl border border-line bg-paper">
+			<div className="flex items-start gap-2 border-b border-line bg-sunk px-5 py-4">
 				<div className="grid gap-0.5">
-					<CardTitle className="group flex items-center gap-2 text-lg">
-						{`#${data.sales_id} - ${data.customer?.firstname} ${data.customer?.middlename} ${data.customer?.lastname}`}
-					</CardTitle>
-					{data.created_at ? new Date(data.created_at).toLocaleString() : 'N/A'}
+					<div className="text-[14.5px] font-extrabold text-ink">
+						{`#${data.sales_id} — ${data.customer?.firstname ?? ''} ${data.customer?.lastname ?? ''}`.trim()}
+					</div>
+					<div className="text-[12px] font-semibold text-ink-faint">
+						{data.created_at
+							? new Date(data.created_at).toLocaleString()
+							: 'N/A'}
+					</div>
 				</div>
-			</CardHeader>
-			<CardContent className="p-6 text-sm">
+			</div>
+			<div className="p-5 text-sm">
 				<div className="grid gap-3">
-					<div className="font-semibold">Information</div>
+					<div className="text-[13.5px] font-extrabold text-ink">
+						Information
+					</div>
 					<ul className="grid gap-3">
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Status</span>
-							<span>
-								<Badge>{data.status}</Badge>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Status
 							</span>
-						</li>{' '}
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Quantity Sold</span>
-							<span>{data.product_sold}</span>
+							<span
+								className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-bold ${statusStyle}`}
+							>
+								<span className="h-1.5 w-1.5 rounded-full bg-current" />
+								{status}
+							</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Total Price</span>
-							<span>{data.total_price}</span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Quantity Sold
+							</span>
+							<span className="text-[13px] font-bold text-ink">
+								{data.product_sold}
+							</span>
+						</li>
+						<li className="flex items-center justify-between">
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Total Price
+							</span>
+							<span className="text-[13px] font-bold text-ink">
+								₱{(data.total_price ?? 0).toLocaleString()}
+							</span>
 						</li>
 					</ul>
 				</div>
-				<Separator className="my-4" />
+				<div className="my-4 h-px bg-line-soft" />
 				<div>
 					<ul className="grid gap-3">
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Payment Transaction</span>
-							<span>10</span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Handled By
+							</span>
+							<span className="text-[13px] font-bold text-ink">
+								{`${data.employee?.firstname ?? ''} ${data.employee?.lastname ?? ''}`.trim()}
+							</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Handled By</span>
-							<span>{`${data.employee?.firstname} ${data.employee?.middlename} ${data.employee?.lastname}`}</span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Payment Method
+							</span>
+							<span className="text-[13px] font-semibold text-ink-soft">
+								{data.payment?.payment_method}
+							</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Payment Method</span>
-							<span>{data.payment?.payment_method}</span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Payment Type
+							</span>
+							<span className="text-[13px] font-semibold text-ink-soft">
+								{data.payment?.payment_type}
+							</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Payment Type</span>
-							<span>{data.payment?.payment_type}</span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Discount Amount
+							</span>
+							<span className="text-[13px] font-semibold text-ink-soft">
+								{data.payment?.discount_amount}
+							</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Discount Amount</span>
-							<span>{data.payment?.discount_amount}</span>
-						</li>
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Ref #</span>
-							<span>
+							<span className="text-[12.5px] font-semibold text-ink-faint">
+								Ref #
+							</span>
+							<span className="text-[13px] font-semibold text-ink-soft">
 								{data.payment?.reference_number
 									? data.payment?.reference_number
 									: 'No # provided'}
@@ -70,7 +111,7 @@ export function SalesInfoCard({data}: Props) {
 						</li>
 					</ul>
 				</div>
-			</CardContent>
-		</Card>
+			</div>
+		</div>
 	);
 }

@@ -1,8 +1,9 @@
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useMemo, useCallback} from 'react';
 import {EmployeeTable} from './employee-table';
-import {columns} from './columns';
+import {getColumns} from './columns';
 import {PaginationResponse, request} from '@/api/axios';
 import {EmployeeRolesWithDetails} from '../_components/validation/employeeRoles';
+import {useEmployeeStore} from '../_components/hooks/use-employee-story';
 
 export type paramsProps = {
 	searchParams: URLSearchParams;
@@ -35,6 +36,34 @@ export default function EmployeeList({searchParams}: paramsProps) {
 
 		fetchEmployees();
 	}, [offset, pageLimit, sort, status, fullname]);
+
+	// Reflects a successful edit in the currently rendered page of results (and
+	// in the shared selected-employee store, so the detail panel updates too)
+	// without a full refetch, since UpdateEmployeeAccount already re-fetched
+	// the record from the backend to confirm it persisted.
+	const handleEmployeeUpdated = useCallback(
+		(updated: EmployeeRolesWithDetails) => {
+			setEmployees((prev) =>
+				prev.map((employeeRole) =>
+					employeeRole.employee_roles_id === updated.employee_roles_id
+						? updated
+						: employeeRole,
+				),
+			);
+			if (
+				useEmployeeStore.getState().selectedEmployee?.employee_roles_id ===
+				updated.employee_roles_id
+			) {
+				useEmployeeStore.getState().setSelectedEmployee(updated);
+			}
+		},
+		[],
+	);
+
+	const columns = useMemo(
+		() => getColumns(handleEmployeeUpdated),
+		[handleEmployeeUpdated],
+	);
 
 	return (
 		<EmployeeTable

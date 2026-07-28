@@ -2,6 +2,7 @@ import { HttpStatus } from '@/lib/HttpStatus';
 import { Request, Response, NextFunction } from 'express';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { SchemaType } from '@/drizzle/schema/type';
+import { ROLE } from '@/src/auth/roles.constants';
 import { JoborderService } from './joborder.service';
 
 export class JoborderController {
@@ -18,6 +19,9 @@ export class JoborderController {
     const offset = parseInt(req.query.offset as string) || 0;
     const status = (req.query.status as string) || undefined;
     const range = (req.query.range as string) || undefined;
+    const requested_assignee_id =
+      (req.query.assignee_id as string) || undefined;
+    const assignee_id = this.resolveAssigneeId(req, requested_assignee_id);
     try {
       const data = await this.jobrderService.getAllJoborders(
         no_pagination,
@@ -26,6 +30,7 @@ export class JoborderController {
         offset,
         status,
         range,
+        assignee_id,
       );
       res.status(HttpStatus.OK.code).json({
         status: 'Success',
@@ -41,6 +46,32 @@ export class JoborderController {
         .json({ message: 'Internal Server Error ' });
       next(error);
     }
+  }
+
+  // A Tech-role caller may only ever be scoped to their own employee_id
+  // (derived from the authenticated session), never a client-supplied one —
+  // otherwise a Tech could substitute another technician's employee_id and
+  // pull that technician's job orders through this same endpoint. Admins
+  // legitimately need to filter by an arbitrary technician, so their
+  // client-supplied assignee_id is trusted as-is.
+  private resolveAssigneeId(
+    req: Request,
+    requestedAssigneeId: string | undefined,
+  ): string | undefined {
+    if (!requestedAssigneeId) {
+      return undefined;
+    }
+
+    const caller = req.auth;
+    if (!caller) {
+      return requestedAssigneeId;
+    }
+
+    if (caller.role === ROLE.TECH) {
+      return String(caller.employee_id ?? -1);
+    }
+
+    return requestedAssigneeId;
   }
 
   async getJoborderById(req: Request, res: Response, next: NextFunction) {

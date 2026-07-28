@@ -1,0 +1,16 @@
+{
+  "services": [
+    {
+      "name": "backend",
+      "cwd": "backend",
+      "command": "npm run dev",
+      "color": "cyan"
+    },
+    {
+      "name": "frontend",
+      "cwd": "frontend",
+      "command": "npm run dev:electron",
+      "color": "magenta"
+    }
+  ]
+}

@@ -22,3 +22,25 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
   // You can expose other APTs you need here.
   // ...
 })
+
+// --------- Expose window-control API for the custom titlebar ---------
+contextBridge.exposeInMainWorld('windowControls', {
+  minimize() {
+    ipcRenderer.send('window:minimize')
+  },
+  maximizeOrRestore() {
+    ipcRenderer.send('window:maximize-or-restore')
+  },
+  close() {
+    ipcRenderer.send('window:close')
+  },
+  isMaximized() {
+    return ipcRenderer.invoke('window:is-maximized') as Promise<boolean>
+  },
+  onMaximizeChange(callback: (isMaximized: boolean) => void) {
+    const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) =>
+      callback(isMaximized)
+    ipcRenderer.on('window:maximize-changed', listener)
+    return () => ipcRenderer.off('window:maximize-changed', listener)
+  },
+})

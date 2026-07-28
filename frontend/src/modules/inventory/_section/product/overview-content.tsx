@@ -1,35 +1,23 @@
 import ProductWithDetailsList from '../../products/product-list';
 import {useSearchParams} from 'react-router-dom';
 
-import {Separator} from '@radix-ui/react-dropdown-menu';
-import {ProductProfile} from '../../products/product-profile';
-import {Heading} from '@/components/ui/heading';
+import {ProductInformationPanel} from '../../products/product-information-panel';
+import {LowStockBanner} from '../../products/low-stock-banner';
 
+// Two-column layout per docs/design/HiveManage-Redesign.dc.html lines 507-552:
+// table on the left, sticky "Information" panel for the selected/featured
+// product on the right.
 export default function InventorySection() {
 	const [searchParams] = useSearchParams();
 
 	return (
-		<div className="flex flex-col sm:gap-4">
-			<div className="grid flex-1 items-start gap-4 p-4 sm:px-6 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
-				{/* Employee List */}
-
-				<div className="grid items-start auto-rows-max gap-4 gap md:gap-6 lg:col-span-2">
-					<div className="flex flex-col gap-4">
-						<Heading
-							title={`Products`}
-							description="Manange Customer (Server side table functionalities.)"
-						/>
-						<Separator />
-					</div>
-					<ProductWithDetailsList searchParams={searchParams} />
-				</div>
-				<div className="flex flex-col gap-4">
-					<div className="flex lg:hidden">
-						<Separator />
-					</div>
-					{/* Service Profile */}
-					<ProductProfile />
-				</div>
+		<div className="grid items-start gap-[22px] p-4 sm:px-6 lg:grid-cols-[minmax(520px,1.7fr)_minmax(300px,1fr)]">
+			<div className="flex flex-col gap-4">
+				<LowStockBanner />
+				<ProductWithDetailsList searchParams={searchParams} />
+			</div>
+			<div className="flex flex-col gap-4">
+				<ProductInformationPanel />
 			</div>
 		</div>
 	);

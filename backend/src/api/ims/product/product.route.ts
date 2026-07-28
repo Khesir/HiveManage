@@ -11,6 +11,7 @@ import { CreateProduct, UpdateProduct } from './product.model';
 import productRecordRoute from './productRecord/productRecord.route';
 import serialproductRoute from './serializeItems/serialize.route';
 import productSuppplierRoute from './productSupplier/productSupplier.route';
+import productLocationStockRoute from './productLocationStock/productLocationStock.route';
 
 const productRoute = Router({ mergeParams: true });
 const productController = new ProductController(db);
@@ -66,6 +67,12 @@ productRoute.use(
   '/:product_id/productSupplier',
   validateProductID,
   productSuppplierRoute,
+);
+
+productRoute.use(
+  '/:product_id/productLocationStock',
+  validateProductID,
+  productLocationStockRoute,
 );
 
 export default productRoute;

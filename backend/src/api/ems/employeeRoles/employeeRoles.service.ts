@@ -16,7 +16,8 @@ import {
   Status,
   UpdateEmployeeRoles,
 } from './employeeRoles.model';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { StorageService } from '@/lib/storage.service';
+import { hashPassword } from '@/lib/password';
 import { CreateEmployee } from '../employee/employee/employee.model';
 import { PersonalInformation } from '../employee/personal_information/personalInformation.model';
 import { EmploymentInformation } from '../employee/employmentInformation/employmentInformation.model';
@@ -27,15 +28,45 @@ import {
   roles,
   position,
   employeeRoles,
+  employeeLocation,
+  users,
 } from '@/drizzle/schema/ems';
+import { location } from '@/drizzle/schema/ims/schema/location/location.schema';
 import { SchemaType } from '@/drizzle/schema/type';
+
+const DEFAULT_ACCOUNT_PASSWORD = '123456789';
 
 export class EmployeeRolesService {
   private db: PostgresJsDatabase<SchemaType>;
-  private supabaseSerivce: SupabaseService;
+  private storageService: StorageService;
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
-    this.supabaseSerivce = SupabaseService.getInstance();
+    this.storageService = StorageService.getInstance();
+  }
+
+  // Locations an employee is locked to. Used by the frontend location
+  // switcher / product scoping — Admins bypass this restriction client-side.
+  private async getLocationsByEmployeeIds(employeeIds: number[]) {
+    const map = new Map<number, (typeof location.$inferSelect)[]>();
+    if (employeeIds.length === 0) return map;
+
+    const rows = await this.db
+      .select({ employee_id: employeeLocation.employee_id, location })
+      .from(employeeLocation)
+      .innerJoin(location, eq(location.location_id, employeeLocation.location_id))
+      .where(
+        and(
+          inArray(employeeLocation.employee_id, employeeIds),
+          isNull(employeeLocation.deleted_at),
+        ),
+      );
+
+    for (const row of rows) {
+      const existing = map.get(row.employee_id) ?? [];
+      existing.push(row.location);
+      map.set(row.employee_id, existing);
+    }
+    return map;
   }
 
   async createEmployeeAccount(
@@ -46,7 +77,7 @@ export class EmployeeRolesService {
       // Insert employee for base
       let filePath = undefined;
       if (file) {
-        filePath = await this.supabaseSerivce.uploadImageToBucket(file);
+        filePath = await this.storageService.uploadImage(file);
       }
       const [newEmployee] = await tx
         .insert(employee)
@@ -77,18 +108,27 @@ export class EmployeeRolesService {
         postal_code: data.personal_information_postal_code,
       } as PersonalInformation);
 
-      const email = data.employee_email;
-      const password = '123456789';
-      const user = await this.supabaseSerivce.createSupabaseUser(
-        email,
-        password,
-      );
+      const password_hash = await hashPassword(DEFAULT_ACCOUNT_PASSWORD);
+      const [newUser] = await tx
+        .insert(users)
+        .values({ email: data.employee_email, password_hash })
+        .returning({ user_id: users.user_id });
+
       await tx.insert(employeeRoles).values({
         employee_id: Number(newEmployee.employee_id),
         role_id: Number(data.employee_role_role_id),
-        user_id: user.data.user?.id,
+        user_id: newUser.user_id,
         status: 'Offline',
       });
+
+      if (data.location_ids && data.location_ids.length > 0) {
+        await tx.insert(employeeLocation).values(
+          data.location_ids.map((location_id) => ({
+            employee_id: newEmployee.employee_id,
+            location_id,
+          })),
+        );
+      }
     });
   }
 
@@ -96,8 +136,48 @@ export class EmployeeRolesService {
     data: UpdateEmployeeRoles,
     employee_role_id: string,
   ) {
-    // Update Status, role or po
-    console.log(employee_role_id);
+    return this.db.transaction(async (tx) => {
+      const [link] = await tx
+        .select({
+          employee_id: employeeRoles.employee_id,
+          user_id: employeeRoles.user_id,
+        })
+        .from(employeeRoles)
+        .where(
+          and(
+            eq(employeeRoles.employee_roles_id, Number(employee_role_id)),
+            isNull(employeeRoles.deleted_at),
+          ),
+        );
+
+      if (!link) {
+        throw new Error('Employee account not found');
+      }
+
+      if (link.employee_id) {
+        await tx
+          .update(employee)
+          .set({ email: data.employee_email })
+          .where(eq(employee.employee_id, link.employee_id));
+      }
+
+      if (link.user_id) {
+        await tx
+          .update(users)
+          .set({
+            email: data.employee_email,
+            ...(data.force_password_reset !== undefined
+              ? { must_reset_password: data.force_password_reset }
+              : {}),
+          })
+          .where(eq(users.user_id, link.user_id));
+      }
+
+      await tx
+        .update(employeeRoles)
+        .set({ role_id: data.employee_role_role_id })
+        .where(eq(employeeRoles.employee_roles_id, Number(employee_role_id)));
+    });
   }
 
   async updateStatus(data: Status, employee_role_id: string) {
@@ -148,9 +228,9 @@ export class EmployeeRolesService {
     if (employee_id) {
       conditions.push(eq(employeeRoles.employee_id, Number(employee_id)));
     }
-    // Supabase UserID Filter
+    // User ID Filter
     if (user_id) {
-      conditions.push(eq(employeeRoles.user_id, user_id));
+      conditions.push(eq(employeeRoles.user_id, Number(user_id)));
     }
     // Role Filter
     if (role_id) {
@@ -199,6 +279,11 @@ export class EmployeeRolesService {
     }
 
     const result = await query;
+    const locationsByEmployeeId = await this.getLocationsByEmployeeIds(
+      result
+        .map((row) => row.employee?.employee_id)
+        .filter((id): id is number => id !== undefined),
+    );
     const employeeaccountWithDetails = result.map((row) => ({
       employee_roles_id: row.employee_roles.employee_roles_id,
       employee: {
@@ -227,6 +312,7 @@ export class EmployeeRolesService {
         deleted_at: row.roles?.deleted_at,
       },
       status: row.employee_roles?.status,
+      locations: locationsByEmployeeId.get(row.employee?.employee_id ?? -1) ?? [],
       created_at: row.employee_roles.created_at,
       last_updated: row.employee_roles.last_updated,
       deleted_at: row.employee_roles.deleted_at,
@@ -248,6 +334,11 @@ export class EmployeeRolesService {
         ),
       );
 
+    const locationsByEmployeeId = await this.getLocationsByEmployeeIds(
+      result
+        .map((row) => row.employee?.employee_id)
+        .filter((id): id is number => id !== undefined),
+    );
     const employeeaccountWithDetails = result.map((row) => ({
       employee_roles_id: row.employee_roles.employee_roles_id,
       employee: {
@@ -275,6 +366,7 @@ export class EmployeeRolesService {
         deleted_at: row.roles?.deleted_at,
       },
       status: row.employee_roles?.status,
+      locations: locationsByEmployeeId.get(row.employee?.employee_id ?? -1) ?? [],
       created_at: row.employee_roles.created_at,
       last_updated: row.employee_roles.last_updated,
       deleted_at: row.employee_roles.deleted_at,

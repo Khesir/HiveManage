@@ -11,7 +11,10 @@ const breadcrubItems = [
 ];
 export default function CustomerDatabasePage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Customer directory and contact details"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<CustomerListView />
 		</ContentLayout>

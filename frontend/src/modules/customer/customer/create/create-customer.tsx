@@ -208,28 +208,34 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 					{steps.map((step, index) => (
 						<li key={step.name} className="md:flex-1">
 							{currentStep > index ? (
-								<div className="group flex w-full flex-col border-l-4 border-sky-600 py-2 pl-4 transition-colors md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4">
-									<span className="text-sm font-medium text-sky-600 transition-colors ">
+								<div className="group flex w-full flex-col border-l-4 border-brand-accent py-2 pl-4 transition-colors md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4">
+									<span className="text-sm font-medium text-brand-accent transition-colors ">
 										{step.id}
 									</span>
-									<span className="text-sm font-medium">{step.name}</span>
+									<span className="text-sm font-medium text-ink">
+										{step.name}
+									</span>
 								</div>
 							) : currentStep === index ? (
 								<div
-									className="flex w-full flex-col border-l-4 border-sky-600 py-2 pl-4 md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4"
+									className="flex w-full flex-col border-l-4 border-brand-accent py-2 pl-4 md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4"
 									aria-current="step"
 								>
-									<span className="text-sm font-medium text-sky-600">
+									<span className="text-sm font-medium text-brand-accent">
 										{step.id}
 									</span>
-									<span className="text-sm font-medium">{step.name}</span>
+									<span className="text-sm font-medium text-ink">
+										{step.name}
+									</span>
 								</div>
 							) : (
-								<div className="group flex h-full w-full flex-col border-l-4 border-gray-200 py-2 pl-4 transition-colors md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4">
-									<span className="text-sm font-medium text-gray-500 transition-colors">
+								<div className="group flex h-full w-full flex-col border-l-4 border-line py-2 pl-4 transition-colors md:border-l-0 md:border-t-4 md:pb-0 md:pl-0 md:pt-4">
+									<span className="text-sm font-medium text-ink-faint transition-colors">
 										{step.id}
 									</span>
-									<span className="text-sm font-medium">{step.name}</span>
+									<span className="text-sm font-medium text-ink">
+										{step.name}
+									</span>
 								</div>
 							)}
 						</li>
@@ -242,7 +248,7 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 					onSubmit={form.handleSubmit(processForm)}
 					className="w-full space-y-8"
 				>
-					<Card className="gap-8 md:grid md:grid-cols-3 p-5">
+					<Card className="gap-8 md:grid md:grid-cols-3 p-5 border-line">
 						{currentStep === 0 && (
 							<>
 								<FormField
@@ -523,6 +529,7 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 								<Button
 									type="button"
 									size={'lg'}
+									className="bg-brand-accent text-paper hover:bg-brand-accent/90"
 									onClick={() =>
 										append({
 											type: '',
@@ -544,7 +551,12 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 									</p>
 								</div>
 								<div className="flex justify-end">
-									<Button type="submit">Submit</Button>
+									<Button
+										type="submit"
+										className="bg-brand-accent text-paper hover:bg-brand-accent/90"
+									>
+										Submit
+									</Button>
 								</div>
 							</div>
 						)}
@@ -557,7 +569,7 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 						type="button"
 						onClick={prev}
 						disabled={currentStep === 0}
-						className="rounded bg-white px-2 py-1 text-sm font-semibold text-sky-900 shadow-sm ring-1 ring-inset ring-sky-300 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
+						className="rounded bg-paper px-2 py-1 text-sm font-semibold text-ink shadow-sm ring-1 ring-inset ring-line hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -578,7 +590,7 @@ export function CreateCustomerForm({processCreate}: CreateCustomerFormProps) {
 						type="button"
 						onClick={next}
 						disabled={currentStep === steps.length - 1}
-						className="rounded bg-white px-2 py-1 text-sm font-semibold text-sky-900 shadow-sm ring-1 ring-inset ring-sky-300 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
+						className="rounded bg-paper px-2 py-1 text-sm font-semibold text-ink shadow-sm ring-1 ring-inset ring-line hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"

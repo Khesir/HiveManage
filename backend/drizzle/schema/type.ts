@@ -14,6 +14,7 @@ import {
   service,
   service_Type,
   assignedEmployees,
+  serviceLineItem,
 } from './services';
 import { sales, salesItems } from './sales';
 import { payment } from './payment';
@@ -41,6 +42,7 @@ export const schema: SchemaType = {
   tickets,
   ticketType,
   assignedEmployees,
+  serviceLineItem,
 
   sales,
   salesItems,

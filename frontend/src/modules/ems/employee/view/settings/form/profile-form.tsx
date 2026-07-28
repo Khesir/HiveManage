@@ -1,4 +1,4 @@
-import {ApiRequest, request} from '@/api/axios';
+import {ApiRequest, PaginationResponse, request} from '@/api/axios';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
 import {DropdownMenu, DropdownMenuContent} from '@/components/ui/dropdown-menu';
@@ -12,6 +12,7 @@ import {
 	FormMessage,
 } from '@/components/ui/form';
 import {Input} from '@/components/ui/input';
+import {Checkbox} from '@/components/ui/checkbox';
 import {
 	Select,
 	SelectContent,
@@ -29,6 +30,7 @@ import {
 import {EmployeeRolesWithDetails} from '@/modules/ems/_components/validation/employeeRoles';
 import {Position} from '@/modules/ems/_components/validation/position';
 import {Role} from '@/modules/ems/_components/validation/role';
+import {Location} from '@/components/validation/location';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {DropdownMenuTrigger} from '@radix-ui/react-dropdown-menu';
 import {useEffect, useState} from 'react';
@@ -45,6 +47,7 @@ export function ProfileForm({selectedEmployee}: Props) {
 	const [loading, setLoading] = useState<boolean>(false);
 	const [position, setPosition] = useState<Position[]>([]);
 	const [roles, setRoles] = useState<Role[]>([]);
+	const [locations, setLocations] = useState<Location[]>([]);
 	const [selectedImage, setSelectedImage] = useState<string | null>(
 		selectedEmployee?.employee.profile_link ?? null,
 	);
@@ -53,10 +56,15 @@ export function ProfileForm({selectedEmployee}: Props) {
 		setLoading(true);
 		const fetchData = async () => {
 			try {
-				const [positionResponse, roleResponse] = await Promise.all([
-					request<ApiRequest<Position>>('GET', '/api/v1/ems/position'),
-					request<ApiRequest<Role>>('GET', '/api/v1/ems/roles'),
-				]);
+				const [positionResponse, roleResponse, locationResponse] =
+					await Promise.all([
+						request<ApiRequest<Position>>('GET', '/api/v1/ems/position'),
+						request<ApiRequest<Role>>('GET', '/api/v1/ems/roles'),
+						request<PaginationResponse<Location>>(
+							'GET',
+							'/api/v1/ims/location?no_pagination=true',
+						),
+					]);
 
 				setPosition(
 					Array.isArray(positionResponse.data)
@@ -68,6 +76,7 @@ export function ProfileForm({selectedEmployee}: Props) {
 						? roleResponse.data
 						: [roleResponse.data],
 				);
+				setLocations(locationResponse.data);
 			} catch (e) {
 				console.log(e);
 			} finally {
@@ -87,6 +96,7 @@ export function ProfileForm({selectedEmployee}: Props) {
 			email: profileData.employee.email,
 			profile_link: undefined as File | undefined,
 			role_id: profileData.role.role_id?.toString(),
+			location_ids: profileData.locations?.map((loc) => loc.location_id!) ?? [],
 		},
 		mode: 'onChange',
 	});
@@ -301,6 +311,48 @@ export function ProfileForm({selectedEmployee}: Props) {
 													<FormDescription>
 														Admin only, change role to access other role
 														specific features
+													</FormDescription>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+										<FormField
+											control={form.control}
+											name="location_ids"
+											render={({field}) => (
+												<FormItem>
+													<FormLabel>Locations</FormLabel>
+													<div className="flex flex-wrap gap-4">
+														{locations.map((loc) => {
+															const checked = (field.value ?? []).includes(
+																loc.location_id!,
+															);
+															return (
+																<label
+																	key={loc.location_id}
+																	className="flex items-center gap-2 text-sm"
+																>
+																	<Checkbox
+																		disabled={loading}
+																		checked={checked}
+																		onCheckedChange={(isChecked) => {
+																			const current = field.value ?? [];
+																			field.onChange(
+																				isChecked
+																					? [...current, loc.location_id]
+																					: current.filter(
+																							(id) => id !== loc.location_id,
+																						),
+																			);
+																		}}
+																	/>
+																	{loc.name}
+																</label>
+															);
+														})}
+													</div>
+													<FormDescription>
+														Admin only. Leave empty for no location access.
 													</FormDescription>
 													<FormMessage />
 												</FormItem>

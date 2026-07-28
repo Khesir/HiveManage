@@ -83,63 +83,61 @@ export default function UserAuthForm() {
 	};
 
 	return (
-		<>
-			<Form {...form}>
-				<form
-					onSubmit={form.handleSubmit(onSubmit)}
-					className="w-full space-y-2"
+		<Form {...form}>
+			<form
+				onSubmit={form.handleSubmit(onSubmit)}
+				className="flex w-full flex-col gap-[14px]"
+			>
+				<FormField
+					control={form.control}
+					name="email"
+					render={({field}) => (
+						<FormItem className="flex flex-col gap-1.5">
+							<FormLabel className="text-xs font-bold text-ink-soft">
+								Email
+							</FormLabel>
+							<FormControl>
+								<Input
+									type="email"
+									placeholder="name@hivemanage.com"
+									disabled={loading}
+									className="h-auto rounded-[9px] border-line bg-sunk px-[13px] py-2.5 text-[13px] text-ink placeholder:text-ink-faint"
+									{...field}
+								/>
+							</FormControl>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+				<FormField
+					control={form.control}
+					name="password"
+					render={({field}) => (
+						<FormItem className="flex flex-col gap-1.5">
+							<FormLabel className="text-xs font-bold text-ink-soft">
+								Password
+							</FormLabel>
+							<FormControl>
+								<Input
+									type="password"
+									placeholder="••••••••"
+									disabled={loading}
+									className="h-auto rounded-[9px] border-line bg-sunk px-[13px] py-2.5 text-[13px] text-ink placeholder:text-ink-faint"
+									{...field}
+								/>
+							</FormControl>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+				<Button
+					disabled={loading}
+					className="mt-1 h-auto w-full rounded-[10px] bg-ink py-3 text-[13.5px] font-bold text-paper hover:bg-ink/90"
+					type="submit"
 				>
-					<FormField
-						control={form.control}
-						name="email"
-						render={({field}) => (
-							<FormItem>
-								<FormLabel>Email</FormLabel>
-								<FormControl>
-									<Input
-										type="email"
-										placeholder="Enter your email..."
-										disabled={loading}
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-					<FormField
-						control={form.control}
-						name="password"
-						render={({field}) => (
-							<FormItem>
-								<FormLabel>Password</FormLabel>
-								<FormControl>
-									<Input
-										type="password"
-										placeholder="Enter your pasword"
-										disabled={loading}
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-					<Button disabled={loading} className="ml-auto w-full" type="submit">
-						Continue With Email
-					</Button>
-				</form>
-			</Form>
-			{/* <div className="relative">
-				<div className="absolute inset-0 flex items-center">
-					<span className="w-full border-t" />
-				</div>
-				<div className="relative flex justify-center text-xs uppercase">
-					<span className="bg-background px-2 text-muted-foreground">
-						Or continue with
-					</span>
-				</div>
-			</div> */}
-		</>
+					Sign in
+				</Button>
+			</form>
+		</Form>
 	);
 }

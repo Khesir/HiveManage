@@ -41,5 +41,6 @@ export const employeeFormSchema = z.object({
 	employment_information_employee_type: z.string().min(1),
 	employment_information_employee_status: z.string().min(1),
 	employee_role_role_id: z.number().min(1),
+	location_ids: z.array(z.number()).optional(),
 });
 export type EmployeeFormSchema = z.infer<typeof employeeFormSchema>;

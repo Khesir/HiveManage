@@ -14,16 +14,16 @@ import { SchemaType } from '@/drizzle/schema/type';
 import { employee } from '@/drizzle/schema/ems';
 import { ProductLog } from '@/drizzle/schema/records';
 import { employeeLog } from '@/drizzle/schema/records/schema/employeeLog';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { StorageService } from '@/lib/storage.service';
 import { OrderLog } from '@/drizzle/schema/ims/schema/order/orderLog.schema';
 
 export class OrderService {
   private db: PostgresJsDatabase<SchemaType>;
-  private supabaseService: SupabaseService;
+  private storageService: StorageService;
 
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
-    this.supabaseService = SupabaseService.getInstance();
+    this.storageService = StorageService.getInstance();
   }
   async getOrdersByProductID(
     limit: number,
@@ -564,7 +564,7 @@ export class OrderService {
     return this.db.transaction(async (tx) => {
       let filepath = undefined;
       if (file) {
-        filepath = await this.supabaseService.uploadImageToBucket(file);
+        filepath = await this.storageService.uploadImage(file);
       }
 
       await tx

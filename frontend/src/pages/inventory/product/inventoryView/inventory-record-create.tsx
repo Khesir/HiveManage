@@ -13,7 +13,10 @@ const breadcrubItems = [
 
 export default function InventoryRecordCreatePage() {
 	return (
-		<ContentLayout title={'PC BEE Management Systems'}>
+		<ContentLayout
+			title={'HiveManage Management Systems'}
+			subtitle="Add an inventory record"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<CreateInventoryRecordSection />
 		</ContentLayout>

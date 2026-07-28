@@ -12,7 +12,10 @@ const breadcrubItems = [
 
 export default function SalesViewPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout
+			title="HiveManage Management Systems"
+			subtitle="Sale details and transaction history"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<ViewSales />
 		</ContentLayout>

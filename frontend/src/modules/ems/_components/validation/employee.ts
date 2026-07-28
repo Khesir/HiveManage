@@ -23,6 +23,7 @@ export const employeeSchema = z.object({
 			return !file || ACCEPTED_FILE_TYPES.includes(file.type);
 		}, 'File must be a PNG or JPEG'),
 	role_id: z.string().optional(),
+	location_ids: z.array(z.number()).optional(),
 	created_at: z.string().optional(),
 	last_updated: z.string().optional(),
 	deleted_at: z.string().optional(),

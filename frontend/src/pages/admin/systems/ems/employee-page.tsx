@@ -10,7 +10,10 @@ const breadcrubItems = [
 ];
 export default function EmployeePage() {
 	return (
-		<ContentLayout title="Employee Management System">
+		<ContentLayout
+			title="Employee Management System"
+			subtitle="Employee directory and role management"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<EmployeeSection />
 		</ContentLayout>

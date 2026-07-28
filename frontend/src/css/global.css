@@ -4,6 +4,7 @@
 
   @layer base {
     :root {
+      --titlebar-h: 0px;
       --background: 0 0% 100%;
       --foreground: 240 10% 3.9%;
 
@@ -38,6 +39,22 @@
     --chart-3: 350 80% 72%;
     --chart-4: 351 83% 82%;
     --chart-5: 349 77% 62%;
+
+      --ink: #15171c;
+      --ink-soft: #61646f;
+      --ink-faint: #9a9da6;
+      --paper: #ffffff;
+      --sunk: #f6f6f8;
+      --line: #e9e9ee;
+      --line-soft: #f1f1f4;
+      --brand-accent: #3f3bda;
+      --brand-accent-soft: #eeeeff;
+      --success: #177a45;
+      --success-soft: #e7f6ec;
+      --warning: #a45a08;
+      --warning-soft: #fcf1de;
+      --danger: #c22a2a;
+      --danger-soft: #fbeaea;
     }
 
     .dark {
@@ -73,6 +90,22 @@
     --chart-3: 350 80% 72%;
     --chart-4: 351 83% 82%;
     --chart-5: 352 83% 91%;
+
+      --ink: #f2f2f5;
+      --ink-soft: #b4b7c2;
+      --ink-faint: #7b7e89;
+      --paper: #1c1e24;
+      --sunk: #26282f;
+      --line: #34363e;
+      --line-soft: #2a2c33;
+      --brand-accent: #7b78f2;
+      --brand-accent-soft: #2a2a4a;
+      --success: #4ade80;
+      --success-soft: #16311f;
+      --warning: #facc15;
+      --warning-soft: #3a2c08;
+      --danger: #f87171;
+      --danger-soft: #3a1c1c;
     }
   }
 
@@ -82,5 +115,58 @@
     }
     body {
       @apply bg-background text-foreground;
+    }
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .app-drag-region {
+    -webkit-app-region: drag;
+  }
+
+  .app-no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    #receipt-print-area,
+    #receipt-print-area * {
+      visibility: visible;
+    }
+    #receipt-print-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
     }
   }

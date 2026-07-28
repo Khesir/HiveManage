@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+body{margin:0;-webkit-font-smoothing:antialiased;}
+*{box-sizing:border-box;}
+@media print{
+  body *{visibility:hidden;}
+  #receipt-print-area, #receipt-print-area *{visibility:visible;}
+  #receipt-print-area{position:fixed;top:0;left:0;width:100%;margin:0;box-shadow:none;border-radius:0;}
+  .no-print{display:none !important;}
+}
+</style>
+<script src="./image-slot.js"></script>
+</helmet>
+
+<div style="--ink:#15171c;--ink-soft:#61646f;--ink-faint:#9a9da6;--paper:#ffffff;--sunk:#f6f6f8;--line:#e9e9ee;--line-soft:#f1f1f4;--accent:#3f3bda;--accent-ink:#3f3bda;--accent-soft:#eeeeff;--success:#177a45;--success-soft:#e7f6ec;--warning:#a45a08;--warning-soft:#fcf1de;--danger:#c22a2a;--danger-soft:#fbeaea; font-family:'Manrope',sans-serif; display:flex; min-height:100vh; background:var(--sunk); color:var(--ink); font-size:14px;">
+
+  <sc-if value="{{ isAppShell }}" hint-placeholder-val="{{ true }}">
+  <!-- SIDEBAR -->
+  <aside style="width:{{ sidebarWidth }};flex-shrink:0;background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh;overflow:hidden;transition:width 0.2s ease;">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 22px 8px;">
+      <div style="width:34px;height:34px;border-radius:10px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7L12 12L21 7M12 12V22" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;line-height:1.15;">
+        <span style="font-weight:800;font-size:16px;letter-spacing:-0.02em;">PC BEE</span>
+        <span style="font-size:11px;color:var(--ink-faint);font-weight:600;">Management Suite</span>
+      </div>
+    </div>
+
+    <div style="display:flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px;margin-bottom:10px;">
+      <div onClick="{{ setRoleAdmin }}" style="flex:1;text-align:center;padding:6px 0;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;background:{{ roleAdminBg }};color:{{ roleAdminColor }};">Admin</div>
+      <div onClick="{{ setRoleSales }}" style="flex:1;text-align:center;padding:6px 0;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;background:{{ roleSalesBg }};color:{{ roleSalesColor }};">Sales</div>
+      <div onClick="{{ setRoleTech }}" style="flex:1;text-align:center;padding:6px 0;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;background:{{ roleTechBg }};color:{{ roleTechColor }};">Tech</div>
+    </div>
+
+    <div style="position:relative;margin-bottom:16px;">
+      <div onClick="{{ toggleLocationMenu }}" style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.8" style="flex-shrink:0;"><path d="M12 21s-7-6.5-7-11.5A7 7 0 0119 9.5C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+        <span style="font-size:12.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ currentLocation }}</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" stroke-width="2" style="flex-shrink:0;"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <sc-if value="{{ showLocationMenu }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;top:42px;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,0.14);z-index:40;overflow:hidden;">
+          <sc-for list="{{ locationChips }}" as="loc" hint-placeholder-count="2">
+            <div onClick="{{ loc.select }}" style="padding:10px 14px;font-size:12.5px;font-weight:{{ loc.weight }};color:{{ loc.color }};cursor:pointer;">{{ loc.name }}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <nav style="display:flex;flex-direction:column;gap:2px;overflow-y:auto;">
+      <sc-if value="{{ isRoleNotSales }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goDashboard }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+            <span style="font-size:13.5px;">Dashboard</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isHomeOff }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goDashboard }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+            <span style="font-size:13.5px;">Dashboard</span>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isRoleSales }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ isPos }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goPos }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+            <span style="font-size:13.5px;">Point of Sale</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isPosOff }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goPos }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+            <span style="font-size:13.5px;">Point of Sale</span>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <div style="font-size:10.5px;font-weight:800;letter-spacing:0.08em;color:var(--ink-faint);padding:18px 12px 6px 12px;">SYSTEMS</div>
+
+      <sc-if value="{{ isRoleAdmin }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isEmployees }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goEmployees }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
+            <span style="font-size:13.5px;">Employees &amp; Accounts</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isEmployeesOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goEmployees }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
+            <span style="font-size:13.5px;">Employees &amp; Accounts</span>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isCustomers }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goCustomers }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.2c1.8.4 3 2 3 3.9 0 1.9-1.2 3.5-3 3.9M20 20c0-3-1.9-5.2-4.5-5.8"/></svg>
+          <span style="font-size:13.5px;">Customers</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isCustomersOff }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goCustomers }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.2c1.8.4 3 2 3 3.9 0 1.9-1.2 3.5-3 3.9M20 20c0-3-1.9-5.2-4.5-5.8"/></svg>
+          <span style="font-size:13.5px;">Customers</span>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 12px 4px 12px;color:var(--ink-faint);font-weight:700;font-size:11px;letter-spacing:0.03em;margin-top:4px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.5a2.4 2.4 0 000-3l-1.1-1a2.4 2.4 0 01-.6-2.5l.4-1.4a2.4 2.4 0 00-2.1-3.1l-1.5-.1a2.4 2.4 0 01-2.1-1.4L13 -0.2"/></svg>
+        <span>SERVICES &amp; SALES</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding-left:14px;border-left:1px solid var(--line);margin-left:20px;gap:2px;">
+        <sc-if value="{{ isRoleTechOff }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isSales }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goSales }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.4l2.4 12.4h10.4l2-8.4H6"/></svg>
+            <span style="font-size:13.5px;">Sales</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSalesOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goSales }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.4l2.4 12.4h10.4l2-8.4H6"/></svg>
+            <span style="font-size:13.5px;">Sales</span>
+          </div>
+        </sc-if>
+        </sc-if>
+        <sc-if value="{{ isRoleSalesOff }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isService }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goService }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+            <span style="font-size:13.5px;">Service</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isServiceOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goService }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+            <span style="font-size:13.5px;">Service</span>
+          </div>
+        </sc-if>
+        </sc-if>
+        <sc-if value="{{ isRoleAdmin }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isPayments }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goPayments }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6 15h4"/></svg>
+            <span style="font-size:13.5px;">Payments</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isPaymentsOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goPayments }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6 15h4"/></svg>
+            <span style="font-size:13.5px;">Payments</span>
+          </div>
+        </sc-if>
+        </sc-if>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 12px 4px 12px;color:var(--ink-faint);font-weight:700;font-size:11px;letter-spacing:0.03em;margin-top:6px;">
+        <span>INVENTORY</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding-left:14px;border-left:1px solid var(--line);margin-left:20px;gap:2px;">
+        <sc-if value="{{ isRoleTechOff }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isProducts }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goProducts }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+            <span style="font-size:13.5px;">Products</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isProductsOff }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goProducts }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+            <span style="font-size:13.5px;">Products</span>
+          </div>
+        </sc-if>
+        </sc-if>
+        <sc-if value="{{ isRoleAdmin }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isOrders }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goOrders }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5M3 9v10a1 1 0 001 1h16a1 1 0 001-1V9M3 9h18M9 13h6"/></svg>
+            <span style="font-size:13.5px;">Orders</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isOrdersOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goOrders }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5M3 9v10a1 1 0 001 1h16a1 1 0 001-1V9M3 9h18M9 13h6"/></svg>
+            <span style="font-size:13.5px;">Orders</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSuppliers }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ goSuppliers }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="8" width="12" height="8" rx="1.4"/><path d="M13.5 11h3.5l3.5 3.5V16h-7z"/><circle cx="6" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>
+            <span style="font-size:13.5px;">Suppliers</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSuppliersOff }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ goSuppliers }}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="8" width="12" height="8" rx="1.4"/><path d="M13.5 11h3.5l3.5 3.5V16h-7z"/><circle cx="6" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></svg>
+            <span style="font-size:13.5px;">Suppliers</span>
+          </div>
+        </sc-if>
+        </sc-if>
+      </div>
+    </nav>
+
+    <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:2px;">
+      <sc-if value="{{ isRoleAdmin }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ isLocations }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goLocations }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.5-7-11.5A7 7 0 0119 9.5C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+          <span style="font-size:13.5px;">Locations</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isLocationsOff }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goLocations }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.5-7-11.5A7 7 0 0119 9.5C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+          <span style="font-size:13.5px;">Locations</span>
+        </div>
+      </sc-if>
+      </sc-if>
+      <sc-if value="{{ isRoleAdmin }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goReports }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          <span style="font-size:13.5px;">Reports</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isReportsOff }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goReports }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          <span style="font-size:13.5px;">Reports</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAuditLogs }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goAuditLogs }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          <span style="font-size:13.5px;">Audit Logs</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAuditLogsOff }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goAuditLogs }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          <span style="font-size:13.5px;">Audit Logs</span>
+        </div>
+      </sc-if>
+      </sc-if>
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1h.1a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+          <span style="font-size:13.5px;">Settings</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isSettingsOff }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-weight:600;cursor:pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1h.1a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+          <span style="font-size:13.5px;">Settings</span>
+        </div>
+      </sc-if>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden;">
+
+    <header style="min-height:68px;flex-shrink:0;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 32px;position:relative;gap:20px;">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1;">
+        <div onClick="{{ toggleSidebar }}" style="width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ pageTitle }}</div>
+          <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ pageSubtitle }}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex:1 1 90px;min-width:64px;max-width:220px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" stroke-width="2" style="flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search…" style="border:none;background:transparent;outline:none;font-size:13px;color:var(--ink);font-weight:500;font-family:'Manrope',sans-serif;width:100%;min-width:0;"/>
+        </div>
+        <div style="position:relative;">
+          <div onClick="{{ toggleNotifications }}" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            <div style="position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid var(--paper);"></div>
+          </div>
+          <sc-if value="{{ showNotifications }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:46px;width:320px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,0.14);z-index:40;overflow:hidden;">
+              <div style="padding:14px 18px;border-bottom:1px solid var(--line-soft);font-size:13.5px;font-weight:800;">Notifications</div>
+              <sc-for list="{{ notifications }}" as="n" hint-placeholder-count="3">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line-soft);">
+                  <div style="width:28px;height:28px;border-radius:8px;background:{{ n.tint }};color:{{ n.color }};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">{{ n.initial }}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:12.5px;font-weight:700;">{{ n.title }}</div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);margin-top:1px;">{{ n.time }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <div style="width:1px;height:26px;background:var(--line);"></div>
+        <div style="position:relative;flex-shrink:0;">
+          <div onClick="{{ toggleUserMenu }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0;">
+            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4d47e6,#7a75f2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0;">AT</div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" stroke-width="2" style="flex-shrink:0;"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <sc-if value="{{ showUserMenu }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:42px;width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,0.14);z-index:40;overflow:hidden;">
+              <div style="padding:12px 16px;border-bottom:1px solid var(--line-soft);">
+                <div style="font-size:13px;font-weight:700;">Aj Tollo</div>
+                <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;">Administrator</div>
+              </div>
+              <div onClick="{{ goSettings }}" style="padding:11px 16px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;">Account settings</div>
+              <div onClick="{{ signOut }}" style="padding:11px 16px;font-size:13px;font-weight:600;color:var(--danger);cursor:pointer;border-top:1px solid var(--line-soft);">Sign out</div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </header>
+
+    <div style="flex:1;overflow:auto;padding:32px;">
+
+      <!-- DASHBOARD -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:22px;max-width:none;width:100%;">
+          <sc-if value="{{ hasLowStock }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ goLowStock }}" style="display:flex;align-items:center;gap:12px;background:var(--danger-soft);border:1px solid #f3caca;border-radius:12px;padding:14px 18px;cursor:pointer;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" style="flex-shrink:0;"><path d="M12 9v4M12 17h.01M10.3 3.9L2.7 17a1.8 1.8 0 001.5 2.7h15.6a1.8 1.8 0 001.5-2.7L13.7 3.9a1.8 1.8 0 00-3.4 0z"/></svg>
+              <div style="flex:1;font-size:13px;font-weight:700;color:#7a1c1c;">{{ lowStockCount }} product(s) at or below re-order level — review inventory</div>
+              <span style="font-size:12px;font-weight:700;color:var(--danger);">View →</span>
+            </div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,20,30,0.03);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="width:38px;height:38px;border-radius:11px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+                </div>
+                <span style="font-size:11px;font-weight:700;color:var(--ink-faint);background:var(--sunk);padding:4px 9px;border-radius:20px;">Today</span>
+              </div>
+              <div>
+                <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">1</div>
+                <div style="font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px;">Service — pending</div>
+              </div>
+            </div>
+
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,20,30,0.03);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="width:38px;height:38px;border-radius:11px;background:var(--success-soft);display:flex;align-items:center;justify-content:center;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6 15h4"/></svg>
+                </div>
+                <span style="font-size:11px;font-weight:700;color:var(--ink-faint);background:var(--sunk);padding:4px 9px;border-radius:20px;">Today</span>
+              </div>
+              <div>
+                <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">1</div>
+                <div style="font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px;">Sale — completed</div>
+              </div>
+            </div>
+
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,20,30,0.03);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="width:38px;height:38px;border-radius:11px;background:var(--warning-soft);display:flex;align-items:center;justify-content:center;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+                </div>
+                <span style="font-size:11px;font-weight:700;color:var(--ink-faint);background:var(--sunk);padding:4px 9px;border-radius:20px;">Today</span>
+              </div>
+              <div>
+                <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">1</div>
+                <div style="font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px;">Order — incoming</div>
+              </div>
+            </div>
+
+            <div style="background:var(--ink);border:1px solid var(--ink);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 4px 18px rgba(20,20,30,0.16);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.4 1.1-2 2.5-2s2.5.7 2.5 2c0 2.5-5 1.7-5 4.2 0 1.3 1.1 2 2.5 2s2.5-.6 2.5-2"/></svg>
+                </div>
+                <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.1);padding:4px 9px;border-radius:20px;">Today</span>
+              </div>
+              <div>
+                <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;color:#fff;">₱10,000</div>
+                <div style="font-size:12.5px;color:rgba(255,255,255,0.65);font-weight:600;margin-top:2px;">Revenue</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+              <div style="padding:18px 20px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;">
+                <div style="font-size:14.5px;font-weight:700;">Order Activity</div>
+                <span style="font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;">View all</span>
+              </div>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ orderLogs }}" as="log" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);">
+                    <div style="width:32px;height:32px;border-radius:9px;background:{{ log.tint }};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:{{ log.color }};font-weight:800;font-size:12px;">{{ log.initial }}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:13px;font-weight:600;">{{ log.title }}</div>
+                      <div style="font-size:12px;color:var(--ink-faint);margin-top:1px;">{{ log.detail }}</div>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;white-space:nowrap;">{{ log.time }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+              <div style="padding:18px 20px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;">
+                <div style="font-size:14.5px;font-weight:700;">Product Activity</div>
+                <span style="font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;">View all</span>
+              </div>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ productLogs }}" as="log" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);">
+                    <div style="width:32px;height:32px;border-radius:9px;background:{{ log.tint }};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:{{ log.color }};font-weight:800;font-size:12px;">{{ log.initial }}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:13px;font-weight:600;">{{ log.title }}</div>
+                      <div style="font-size:12px;color:var(--ink-faint);margin-top:1px;">{{ log.detail }}</div>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;white-space:nowrap;">{{ log.time }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- PRODUCTS -->
+      <sc-if value="{{ isProductsList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:minmax(520px,1.7fr) minmax(300px,1fr);gap:22px;align-items:start;max-width:none;width:100%;min-width:860px;">
+          <div style="display:flex;flex-direction:column;gap:16px;grid-column:1 / -1;">
+            <sc-if value="{{ hasLowStock }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:12px;background:var(--danger-soft);border:1px solid #f3caca;border-radius:12px;padding:14px 18px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" style="flex-shrink:0;"><path d="M12 9v4M12 17h.01M10.3 3.9L2.7 17a1.8 1.8 0 001.5 2.7h15.6a1.8 1.8 0 001.5-2.7L13.7 3.9a1.8 1.8 0 00-3.4 0z"/></svg>
+                <div style="flex:1;font-size:13px;font-weight:700;color:#7a1c1c;">{{ lowStockCount }} product(s) at or below re-order level</div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Products</div>
+                <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Manage catalog, stock levels and supplier links</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--ink-soft);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+                  Filter
+                </div>
+                <div onClick="{{ goProductsCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                  Add Product
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+              <div style="display:grid;grid-template-columns:64px 2fr 1.3fr 1fr 1fr 1fr 40px;gap:12px;padding:12px 18px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+                <div>IMG</div><div>NAME</div><div>CATEGORY</div><div>QUANTITY</div><div>STATUS</div><div>CREATED</div><div></div>
+              </div>
+              <sc-for list="{{ products }}" as="p" hint-placeholder-count="5">
+                <div style="display:grid;grid-template-columns:64px 2fr 1.3fr 1fr 1fr 1fr 40px;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line-soft);align-items:center;">
+                  <div onClick="{{ p.onView }}" style="width:44px;height:44px;border-radius:10px;background:{{ p.imgTint }};display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ p.imgColor }}" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 18"/></svg>
+                  </div>
+                  <div onClick="{{ p.onView }}" style="cursor:pointer;">
+                    <div style="font-size:13.5px;font-weight:700;">{{ p.name }}</div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);font-weight:500;">#{{ p.id }} · {{ p.sku }}</div>
+                  </div>
+                  <div onClick="{{ p.onView }}" style="cursor:pointer;"><span style="font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:20px;">{{ p.category }}</span></div>
+                  <div onClick="{{ p.onView }}" style="font-size:13px;font-weight:700;color:{{ p.qtyColor }};cursor:pointer;">{{ p.quantity }}<sc-if value="{{ p.low }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px;font-weight:800;background:var(--danger-soft);color:var(--danger);padding:2px 8px;border-radius:20px;margin-left:8px;">LOW</span></sc-if></div>
+                  <div onClick="{{ p.onView }}" style="cursor:pointer;"><span style="font-size:11.5px;font-weight:700;background:{{ p.statusTint }};color:{{ p.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ p.statusColor }};"></span>{{ p.status }}</span></div>
+                  <div onClick="{{ p.onView }}" style="font-size:12.5px;color:var(--ink-faint);font-weight:600;cursor:pointer;">{{ p.created }}</div>
+                  <div style="position:relative;">
+                    <div onClick="{{ p.toggleMenu }}" style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-faint);">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+                    </div>
+                    <sc-if value="{{ p.showMenu }}" hint-placeholder-val="{{ false }}">
+                      <div style="position:absolute;right:0;top:32px;width:130px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.14);z-index:20;overflow:hidden;">
+                        <div onClick="{{ p.onView }}" style="padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;">Edit</div>
+                        <div onClick="{{ p.deleteRow }}" style="padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--danger);cursor:pointer;border-top:1px solid var(--line-soft);">Delete</div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ productsEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:40px 20px;text-align:center;color:var(--ink-faint);font-size:13px;font-weight:600;">No products match your search.</div>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:0;min-width:280px;">
+            <div style="position:relative;height:150px;">
+              <image-slot id="product-banner" shape="rect" placeholder="Drop product photo" style="width:100%;height:100%;"></image-slot>
+              <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,20,0.75),rgba(10,10,20,0.05));pointer-events:none;"></div>
+              <div style="position:absolute;left:16px;bottom:14px;color:#fff;pointer-events:none;">
+                <div style="font-size:15px;font-weight:800;">#1024 Intel Core i5-13400F</div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.75);font-weight:600;margin-top:2px;">Last updated 2 hours ago</div>
+              </div>
+              <div onClick="{{ goProductsViewFeatured }}" style="position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.16);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3l-9 9M9 21H2v-7"/></svg>
+                View More
+              </div>
+            </div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:13.5px;font-weight:800;">Information</span>
+                <span style="font-size:11.5px;font-weight:700;background:var(--success-soft);color:var(--success);padding:4px 10px;border-radius:20px;">Available</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Selling price</span><span style="font-size:13px;font-weight:700;">₱7,850</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Category</span><span style="font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:20px;">Processors +2</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Suppliers</span>
+                  <div style="display:flex;">
+                    <div style="width:24px;height:24px;border-radius:50%;background:#ffe3c9;border:2px solid #fff;color:#a45a08;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-6px;">DX</div>
+                    <div style="width:24px;height:24px;border-radius:50%;background:#dbe4ff;border:2px solid #fff;color:#3f3bda;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-6px;">NX</div>
+                    <div style="width:24px;height:24px;border-radius:50%;background:#e2f5e8;border:2px solid #fff;color:#177a45;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-6px;">+3</div>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Re-order level</span><span style="font-size:13px;font-weight:700;">10</span></div>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;background:var(--sunk);padding:9px 12px;border-radius:9px;">2 active purchase orders in draft</div>
+              <div style="height:1px;background:var(--line-soft);"></div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:11px;"><span style="font-size:13.5px;font-weight:800;">Stock records</span><span style="font-size:12.5px;font-weight:700;">Total 46</span></div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Sale quantity</span><span style="font-size:13px;font-weight:700;">30</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Sold quantity</span><span style="font-size:13px;font-weight:700;">18</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Ordered quantity</span><span style="font-size:13px;font-weight:700;">12</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Service quantity</span><span style="font-size:13px;font-weight:700;">4</span></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">Rent quantity</span><span style="font-size:13px;font-weight:700;">0</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SALES -->
+      <sc-if value="{{ isSalesList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Sales</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Transaction history across all handlers</div>
+            </div>
+            <div onClick="{{ goSalesCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              New Sale
+            </div>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:0.6fr 1.6fr 1fr 1.4fr 1fr 1.4fr 1fr 0.7fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>ID</div><div>CUSTOMER</div><div>STATUS</div><div>PRODUCT SOLD</div><div>TOTAL</div><div>HANDLED BY</div><div>CREATED</div><div></div>
+            </div>
+            <sc-for list="{{ sales }}" as="s" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:0.6fr 1.6fr 1fr 1.4fr 1fr 1.4fr 1fr 0.7fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;">
+                <div onClick="{{ s.onView }}" style="font-size:12.5px;font-weight:700;color:var(--ink-faint);cursor:pointer;">#{{ s.id }}</div>
+                <div onClick="{{ s.onView }}" style="font-size:13.5px;font-weight:700;cursor:pointer;">{{ s.customer }}</div>
+                <div onClick="{{ s.onView }}" style="cursor:pointer;"><span style="font-size:11.5px;font-weight:700;background:{{ s.statusTint }};color:{{ s.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ s.statusColor }};"></span>{{ s.status }}</span></div>
+                <div onClick="{{ s.onView }}" style="font-size:13px;color:var(--ink-soft);font-weight:500;cursor:pointer;">{{ s.productSummary }} <span style="color:var(--ink-faint);font-size:11.5px;">({{ s.itemCount }} pcs)</span></div>
+                <div onClick="{{ s.onView }}" style="font-size:13.5px;font-weight:800;cursor:pointer;">{{ s.total }}</div>
+                <div onClick="{{ s.onView }}" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <div style="width:24px;height:24px;border-radius:50%;background:{{ s.handlerTint }};color:{{ s.handlerColor }};font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ s.handlerInitial }}</div>
+                  <span style="font-size:12.5px;font-weight:600;color:var(--ink-soft);">{{ s.handler }}</span>
+                </div>
+                <div onClick="{{ s.onView }}" style="font-size:12.5px;color:var(--ink-faint);font-weight:600;cursor:pointer;">{{ s.created }}</div>
+                <div style="position:relative;">
+                  <div onClick="{{ s.toggleMenu }}" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+                  </div>
+                  <sc-if value="{{ s.showMenu }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;right:0;top:34px;width:140px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.14);z-index:20;overflow:hidden;">
+                      <div onClick="{{ s.onView }}" style="padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;">View</div>
+                      <div onClick="{{ s.deleteRow }}" style="padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--danger);cursor:pointer;border-top:1px solid var(--line-soft);">Void sale</div>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- CUSTOMERS -->
+      <sc-if value="{{ isCustomersList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Customers</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Manage customer records and account standing</div>
+            </div>
+            <div onClick="{{ goCustomersCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Customer
+            </div>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1.6fr 1.8fr 1fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>NAME</div><div>EMAIL</div><div>STANDING</div><div>CREATED</div>
+            </div>
+            <sc-for list="{{ customers }}" as="c" hint-placeholder-count="6">
+              <div onClick="{{ c.onView }}" style="display:grid;grid-template-columns:1.6fr 1.8fr 1fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:30px;height:30px;border-radius:50%;background:{{ c.tint }};color:{{ c.color }};font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ c.initial }}</div>
+                  <span style="font-size:13.5px;font-weight:700;">{{ c.name }}</span>
+                </div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ c.email }}</div>
+                <div><span style="font-size:11.5px;font-weight:700;background:{{ c.standingTint }};color:{{ c.standingColor }};padding:4px 10px;border-radius:20px;">{{ c.standing }}</span></div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ c.created }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- EMPLOYEES -->
+      <sc-if value="{{ isEmployeesList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Employees &amp; Accounts</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Staff roster, roles and access status</div>
+            </div>
+            <div onClick="{{ goEmployeesCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Employee
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1.8fr 1fr 1.2fr 1fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>NAME</div><div>STATUS</div><div>POSITION</div><div>ROLE</div><div>JOINED</div>
+            </div>
+            <sc-for list="{{ employees }}" as="e" hint-placeholder-count="5">
+              <div onClick="{{ e.onView }}" style="display:grid;grid-template-columns:1.8fr 1fr 1.2fr 1fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:30px;height:30px;border-radius:50%;background:{{ e.tint }};color:{{ e.color }};font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ e.initial }}</div>
+                  <span style="font-size:13.5px;font-weight:700;">{{ e.name }}</span>
+                </div>
+                <div><span style="font-size:11.5px;font-weight:700;background:{{ e.statusTint }};color:{{ e.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ e.statusColor }};"></span>{{ e.status }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ e.position }}</div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ e.role }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ e.joined }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SERVICE -->
+      <sc-if value="{{ isServiceList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Service</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Job orders and repair ticket tracking</div>
+            </div>
+            <div onClick="{{ goServiceCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              New Job Order
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:0.7fr 1fr 1fr 1.2fr 1fr 1fr 0.7fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>ID</div><div>STATUS</div><div>TYPE</div><div>ASSIGNED</div><div>TOTAL COST</div><div>CREATED</div><div></div>
+            </div>
+            <sc-for list="{{ services }}" as="j" hint-placeholder-count="5">
+              <div onClick="{{ j.onView }}" style="display:grid;grid-template-columns:0.7fr 1fr 1fr 1.2fr 1fr 1fr 0.7fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--ink-faint);">#{{ j.id }}</div>
+                <div><span style="font-size:11.5px;font-weight:700;background:{{ j.statusTint }};color:{{ j.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ j.statusColor }};"></span>{{ j.status }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ j.type }}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:24px;height:24px;border-radius:50%;background:{{ j.assignedTint }};color:{{ j.assignedColor }};font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ j.assignedInitial }}</div>
+                  <span style="font-size:12.5px;font-weight:600;color:var(--ink-soft);">{{ j.assigned }}</span>
+                </div>
+                <div style="font-size:13.5px;font-weight:800;">{{ j.cost }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ j.created }}</div>
+                <div style="width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"><path d="M14 3h7v7M21 3l-9 9M9 21H2v-7"/></svg>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- PAYMENTS -->
+      <sc-if value="{{ isPayments }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Payments</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Recorded transactions with tax breakdown</div>
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>AMOUNT</div><div>DISCOUNT</div><div>VAT</div><div>METHOD</div><div>TYPE</div><div>CREATED</div>
+            </div>
+            <sc-for list="{{ payments }}" as="p" hint-placeholder-count="5">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;">
+                <div style="font-size:13.5px;font-weight:800;">{{ p.amount }}</div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ p.discount }}</div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ p.vat }}</div>
+                <div><span style="font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:20px;">{{ p.method }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ p.type }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ p.created }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ORDERS -->
+      <sc-if value="{{ isOrdersList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Orders</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Purchase orders placed with suppliers</div>
+            </div>
+            <div onClick="{{ goOrdersCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              New Order
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 0.8fr 1.1fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>SUPPLIER</div><div>STATUS</div><div>PRODUCTS</div><div>QTY</div><div>EXPECTED ARRIVAL</div><div>CREATED</div>
+            </div>
+            <sc-for list="{{ orders }}" as="o" hint-placeholder-count="5">
+              <div onClick="{{ o.onView }}" style="display:grid;grid-template-columns:1.6fr 1fr 1fr 0.8fr 1.1fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:30px;height:30px;border-radius:9px;background:{{ o.tint }};color:{{ o.color }};font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ o.initial }}</div>
+                  <span style="font-size:13.5px;font-weight:700;">{{ o.supplier }}</span>
+                </div>
+                <div><span style="font-size:11.5px;font-weight:700;background:{{ o.statusTint }};color:{{ o.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ o.statusColor }};"></span>{{ o.status }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ o.productCount }} products</div>
+                <div style="font-size:13.5px;font-weight:700;">{{ o.qty }}</div>
+                <div style="font-size:12.5px;color:var(--ink-soft);font-weight:600;">{{ o.expected }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ o.created }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SUPPLIERS -->
+      <sc-if value="{{ isSuppliersList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Suppliers</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Vendor relationships and sourcing notes</div>
+            </div>
+            <div onClick="{{ goSuppliersCreate }}" style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Supplier
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1.6fr 1.1fr 1.8fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>NAME</div><div>RELATIONSHIP</div><div>REMARKS</div><div>CREATED</div>
+            </div>
+            <sc-for list="{{ suppliers }}" as="s" hint-placeholder-count="5">
+              <div onClick="{{ s.onView }}" style="display:grid;grid-template-columns:1.6fr 1.1fr 1.8fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:30px;height:30px;border-radius:9px;background:{{ s.tint }};color:{{ s.color }};font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ s.initial }}</div>
+                  <span style="font-size:13.5px;font-weight:700;">{{ s.name }}</span>
+                </div>
+                <div><span style="font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:20px;">{{ s.relationship }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ s.remarks }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ s.created }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- REPORTS -->
+      <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Reports</div>
+            <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Sales trends, technician performance and inventory valuation</div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start;">
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;">
+              <div style="font-size:13.5px;font-weight:800;margin-bottom:18px;">Sales — Last 7 Days</div>
+              <div style="display:flex;align-items:flex-end;gap:14px;height:180px;">
+                <sc-for list="{{ salesBars }}" as="b" hint-placeholder-count="7">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;">
+                    <div style="width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 0 0;height:{{ b.heightPct }}%;"></div>
+                    <span style="font-size:11px;color:var(--ink-faint);font-weight:700;">{{ b.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="background:var(--ink);border-radius:16px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:12.5px;color:rgba(255,255,255,0.6);font-weight:700;">Inventory Valuation</div>
+              <div style="font-size:26px;font-weight:800;">{{ inventoryValuation }}</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.5);font-weight:600;margin-top:6px;">Based on current stock × selling price</div>
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="padding:16px 22px;border-bottom:1px solid var(--line-soft);font-size:13.5px;font-weight:800;">Technician Productivity</div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;padding:12px 22px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>TECHNICIAN</div><div>JOBS COMPLETED</div><div>AVG. TURNAROUND</div>
+            </div>
+            <sc-for list="{{ techProductivity }}" as="t" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line-soft);align-items:center;">
+                <div style="font-size:13.5px;font-weight:700;">{{ t.name }}</div>
+                <div style="font-size:13px;font-weight:700;">{{ t.completed }}</div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:600;">{{ t.avgHours }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- UNAUTHORIZED -->
+      <sc-if value="{{ isUnauthorized }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:80px 20px;max-width:420px;margin:0 auto;">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--danger-soft);display:flex;align-items:center;justify-content:center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
+          </div>
+          <div style="font-size:19px;font-weight:800;">Access Denied</div>
+          <div style="font-size:13px;color:var(--ink-faint);font-weight:500;">Your current role doesn't have permission to view this page. Contact an administrator if you believe this is a mistake.</div>
+          <div onClick="{{ goDashboard }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;">Back to my dashboard</div>
+        </div>
+      </sc-if>
+
+      <!-- LOCATIONS -->
+      <sc-if value="{{ isLocations }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Locations</div>
+              <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Branches and warehouses, and the staff/stock tied to each</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Location
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+            <sc-for list="{{ locations }}" as="loc" hint-placeholder-count="2">
+              <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="width:38px;height:38px;border-radius:11px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M12 21s-7-6.5-7-11.5A7 7 0 0119 9.5C19 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+                  </div>
+                  <span style="font-size:11.5px;font-weight:700;background:{{ loc.badgeTint }};color:{{ loc.badgeColor }};padding:4px 10px;border-radius:20px;">{{ loc.status }}</span>
+                </div>
+                <div>
+                  <div style="font-size:15px;font-weight:800;">{{ loc.name }}</div>
+                  <div style="font-size:12px;color:var(--ink-faint);font-weight:600;margin-top:2px;">{{ loc.address }}</div>
+                </div>
+                <div style="display:flex;gap:18px;padding-top:12px;border-top:1px solid var(--line-soft);">
+                  <div><div style="font-size:16px;font-weight:800;">{{ loc.employeeCount }}</div><div style="font-size:11px;color:var(--ink-faint);font-weight:600;">Employees</div></div>
+                  <div><div style="font-size:16px;font-weight:800;">{{ loc.skuCount }}</div><div style="font-size:11px;color:var(--ink-faint);font-weight:600;">SKUs stocked</div></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SETTINGS -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:760px;">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Settings</div>
+            <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Shop profile, tax rate and notification preferences</div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;">
+            <div style="font-size:13.5px;font-weight:800;">Shop Profile</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Shop name</span><div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;">PC BEE Repair &amp; Sales</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Contact email</span><div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;">hello@pcbee.com</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--ink-soft);">VAT rate</span><div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;">12%</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Default currency</span><div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;">Philippine Peso (₱)</div></div>
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:13.5px;font-weight:800;">Notification Preferences</div>
+            <sc-for list="{{ settingsToggles }}" as="t" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-soft);">
+                <div>
+                  <div style="font-size:13px;font-weight:700;">{{ t.label }}</div>
+                  <div style="font-size:11.5px;color:var(--ink-faint);margin-top:1px;">{{ t.detail }}</div>
+                </div>
+                <div onClick="{{ t.toggle }}" style="width:40px;height:22px;border-radius:20px;background:{{ t.trackColor }};position:relative;cursor:pointer;flex-shrink:0;">
+                  <div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:3px;left:{{ t.knobLeft }};transition:left 0.15s ease;"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- AUDIT LOGS -->
+      <sc-if value="{{ isAuditLogs }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Audit Logs</div>
+            <div style="font-size:13px;color:var(--ink-faint);font-weight:500;margin-top:2px;">Every account action, in order</div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1.4fr 1.6fr 1.2fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>ACTOR</div><div>ACTION</div><div>ENTITY</div><div>TIMESTAMP</div>
+            </div>
+            <sc-for list="{{ auditLogs }}" as="a" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:1.4fr 1.6fr 1.2fr 1fr;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line-soft);align-items:center;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:26px;height:26px;border-radius:50%;background:{{ a.tint }};color:{{ a.color }};font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ a.initial }}</div>
+                  <span style="font-size:13px;font-weight:700;">{{ a.actor }}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--ink-soft);font-weight:500;">{{ a.action }}</div>
+                <div><span style="font-size:11.5px;font-weight:700;background:var(--sunk);color:var(--ink-soft);padding:4px 10px;border-radius:20px;">{{ a.entity }}</span></div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ a.time }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- POINT OF SALE -->
+      <sc-if value="{{ isPos }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:22px;align-items:start;max-width:none;width:100%;min-width:860px;">
+          <div style="grid-column:1 / -1;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v10M11 7v10M15 7v10"/></svg>
+            <input value="{{ posSearch }}" onChange="{{ onPosSearchChange }}" placeholder="Scan barcode or search product name…" style="border:none;outline:none;background:transparent;font-size:13.5px;font-family:'Manrope',sans-serif;color:var(--ink);flex:1;"/>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;">
+            <sc-for list="{{ posProducts }}" as="p" hint-placeholder-count="5">
+              <div onClick="{{ p.add }}" style="background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;">
+                <div style="width:100%;aspect-ratio:1.4;border-radius:10px;background:{{ p.imgTint }};display:flex;align-items:center;justify-content:center;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ p.imgColor }}" stroke-width="1.5"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 18"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;line-height:1.3;">{{ p.name }}</div>
+                  <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;margin-top:2px;">{{ p.category }}</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:14px;font-weight:800;">{{ p.price }}</span>
+                  <span style="width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">+</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:0;min-width:280px;display:flex;flex-direction:column;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:14.5px;font-weight:800;">Current Cart</span>
+              <span style="font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:20px;">{{ posItemCount }} items</span>
+            </div>
+            <div style="display:flex;flex-direction:column;max-height:340px;overflow-y:auto;">
+              <sc-for list="{{ posCartLines }}" as="l" hint-placeholder-count="0">
+                <div style="display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line-soft);">
+                  <div style="flex:1;min-width:0;font-size:13px;font-weight:700;">{{ l.name }}</div>
+                  <div onClick="{{ l.dec }}" style="width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);font-size:12px;">−</div>
+                  <span style="font-size:12.5px;font-weight:800;width:14px;text-align:center;">{{ l.qty }}</span>
+                  <div onClick="{{ l.add }}" style="width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);font-size:12px;">+</div>
+                  <div style="font-size:12.5px;font-weight:800;width:70px;text-align:right;">₱{{ l.lineTotal }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="padding:16px 20px;display:flex;flex-direction:column;gap:8px;background:var(--sunk);margin-top:auto;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>Subtotal</span><span>{{ posSubtotal }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>VAT (12%)</span><span>{{ posVat }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding-top:8px;border-top:1px solid var(--line);"><span>Total</span><span>{{ posTotal }}</span></div>
+              <div onClick="{{ posCheckout }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:12px;text-align:center;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px;">Checkout</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- TECH: MY JOBS -->
+      <sc-if value="{{ isTechDash }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:none;width:100%;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;">
+              <div style="font-size:12.5px;color:var(--ink-faint);font-weight:700;">Assigned to me</div>
+              <div style="font-size:28px;font-weight:800;margin-top:6px;">{{ myJobs.length }}</div>
+            </div>
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;">
+              <div style="font-size:12.5px;color:var(--ink-faint);font-weight:700;">Open / In progress</div>
+              <div style="font-size:28px;font-weight:800;margin-top:6px;color:var(--warning);">{{ myOpenCount }}</div>
+            </div>
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;">
+              <div style="font-size:12.5px;color:var(--ink-faint);font-weight:700;">Completed</div>
+              <div style="font-size:28px;font-weight:800;margin-top:6px;color:var(--success);">{{ myCompletedTodayCount }}</div>
+            </div>
+          </div>
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--line-soft);font-size:14.5px;font-weight:800;">Job orders assigned to {{ myTech }}</div>
+            <div style="display:grid;grid-template-columns:0.7fr 1fr 1.3fr 1fr 1fr;gap:12px;padding:12px 20px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:0.04em;color:var(--ink-faint);">
+              <div>ID</div><div>STATUS</div><div>TYPE</div><div>COST</div><div>CREATED</div>
+            </div>
+            <sc-for list="{{ myJobs }}" as="j" hint-placeholder-count="3">
+              <div onClick="{{ j.onView }}" style="display:grid;grid-template-columns:0.7fr 1fr 1.3fr 1fr 1fr;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-soft);align-items:center;cursor:pointer;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--ink-faint);">#{{ j.id }}</div>
+                <div><span style="font-size:11.5px;font-weight:700;background:{{ j.statusTint }};color:{{ j.statusColor }};padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:{{ j.statusColor }};"></span>{{ j.status }}</span></div>
+                <div style="font-size:13px;color:var(--ink-soft);font-weight:500;">{{ j.type }}</div>
+                <div style="font-size:13.5px;font-weight:800;">{{ j.cost }}</div>
+                <div style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ j.created }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- GENERIC DETAIL VIEW -->
+      <sc-if value="{{ isViewMode }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:900px;margin:0 auto;">
+          <div onClick="{{ goBack }}" style="display:flex;align-items:center;gap:8px;color:var(--ink-soft);font-weight:700;font-size:13px;cursor:pointer;width:max-content;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            Back to {{ backLabel }}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:12.5px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">{{ viewEyebrow }}</div>
+              <div style="font-size:22px;font-weight:800;letter-spacing:-0.01em;margin-top:2px;">{{ viewTitle }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:12px;font-weight:700;background:{{ viewBadgeTint }};color:{{ viewBadgeColor }};padding:6px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ viewBadgeColor }};"></span>{{ viewBadge }}
+              </span>
+              <sc-if value="{{ isEmployeeDetailView }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ openEmployeeEdit }}" style="border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Edit Account</div>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:14px;">Information</div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <sc-for list="{{ viewRows }}" as="row" hint-placeholder-count="4">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line-soft);">
+                  <span style="font-size:12.5px;color:var(--ink-faint);font-weight:600;">{{ row.label }}</span>
+                  <span style="font-size:13.5px;font-weight:700;">{{ row.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+            <div style="padding:16px 22px;border-bottom:1px solid var(--line-soft);font-size:13.5px;font-weight:800;">{{ viewRelatedTitle }}</div>
+            <div style="display:flex;flex-direction:column;">
+              <sc-for list="{{ viewRelated }}" as="rel" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line-soft);">
+                  <div style="width:32px;height:32px;border-radius:9px;background:{{ rel.tint }};color:{{ rel.color }};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">{{ rel.initial }}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:600;">{{ rel.title }}</div>
+                    <div style="font-size:12px;color:var(--ink-faint);margin-top:1px;">{{ rel.detail }}</div>
+                  </div>
+                  <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;">{{ rel.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- GENERIC CREATE FORM -->
+      <sc-if value="{{ isCreateMode }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px;max-width:760px;margin:0 auto;">
+          <div onClick="{{ goBack }}" style="display:flex;align-items:center;gap:8px;color:var(--ink-soft);font-weight:700;font-size:13px;cursor:pointer;width:max-content;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            Back to {{ backLabel }}
+          </div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:-0.01em;">{{ createTitle }}</div>
+
+          <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+              <sc-for list="{{ createFields }}" as="f" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <span style="font-size:12px;font-weight:700;color:var(--ink-soft);">{{ f.label }}</span>
+                  <div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--ink-faint);font-weight:500;">{{ f.placeholder }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft);">
+              <div onClick="{{ goBack }}" style="border:1px solid var(--line);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Cancel</div>
+              <div onClick="{{ goBack }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;">Save</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height:100vh;width:100%;display:grid;grid-template-columns:1fr 1fr;font-family:'Manrope',sans-serif;">
+      <div style="background:var(--ink);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7L12 12L21 7M12 12V22" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <span style="font-weight:800;font-size:16px;">PC BEE</span>
+        </div>
+        <div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.01em;line-height:1.3;max-width:420px;">Business management for your PC repair &amp; sales shop.</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.55);font-weight:600;margin-top:14px;">Aj Tollo · Rey Larombe · Clyde Macabangon</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;padding:40px;">
+        <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:22px;">
+          <div>
+            <div style="font-size:22px;font-weight:800;">Welcome back</div>
+            <div style="font-size:13px;color:var(--ink-faint);font-weight:600;margin-top:4px;">Sign in to continue to PC BEE</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Email</span>
+              <div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--ink-faint);">name@pcbee.com</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Password</span>
+              <div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--ink-faint);">••••••••</div>
+            </div>
+          </div>
+          <div onClick="{{ signIn }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:12px;text-align:center;font-size:13.5px;font-weight:700;cursor:pointer;">Sign in</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SALE MODAL -->
+  <sc-if value="{{ showSaleModal }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,16,22,0.5);display:flex;align-items:center;justify-content:center;z-index:50;font-family:'Manrope',sans-serif;">
+      <div style="background:#fff;border-radius:18px;width:640px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line-soft);position:sticky;top:0;background:#fff;">
+          <div style="font-size:17px;font-weight:800;">New Sale</div>
+          <div onClick="{{ closeSaleModal }}" style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-faint);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </div>
+        </div>
+        <div style="padding:22px 24px;display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Customer</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <sc-for list="{{ customerChips }}" as="ch" hint-placeholder-count="4">
+                <div onClick="{{ ch.select }}" style="padding:7px 13px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ ch.activeBg }};color:{{ ch.activeColor }};border:1px solid {{ ch.activeBorder }};">{{ ch.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Items</div>
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;">
+              <sc-for list="{{ saleLines }}" as="l" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-soft);">
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:700;">{{ l.name }}</div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;">₱{{ l.price }} each · {{ l.stock }} in stock</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div onClick="{{ l.dec }}" style="width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);">−</div>
+                    <span style="font-size:13px;font-weight:800;width:16px;text-align:center;">{{ l.qty }}</span>
+                    <div onClick="{{ l.inc }}" style="width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);opacity:{{ l.incOpacity }};">+</div>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:800;width:80px;text-align:right;">₱{{ l.lineTotal }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Payment method</div>
+            <div style="display:flex;gap:8px;">
+              <sc-for list="{{ paymentChips }}" as="pm" hint-placeholder-count="3">
+                <div onClick="{{ pm.select }}" style="padding:7px 16px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ pm.activeBg }};color:{{ pm.activeColor }};border:1px solid {{ pm.activeBorder }};">{{ pm.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:var(--sunk);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>Subtotal</span><span>{{ saleSubtotal }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>VAT (12%)</span><span>{{ saleVat }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;padding-top:8px;border-top:1px solid var(--line);"><span>Total</span><span>{{ saleTotal }}</span></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line-soft);position:sticky;bottom:0;background:#fff;">
+          <div onClick="{{ closeSaleModal }}" style="border:1px solid var(--line);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Cancel</div>
+          <div onClick="{{ completeSale }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;">Complete Sale</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- JOB ORDER MODAL -->
+  <sc-if value="{{ showJobModal }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,16,22,0.5);display:flex;align-items:center;justify-content:center;z-index:50;font-family:'Manrope',sans-serif;">
+      <div style="background:#fff;border-radius:18px;width:640px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line-soft);position:sticky;top:0;background:#fff;">
+          <div style="font-size:17px;font-weight:800;">New Job Order</div>
+          <div onClick="{{ closeJobModal }}" style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-faint);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </div>
+        </div>
+        <div style="padding:22px 24px;display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Device type</div>
+            <div style="display:flex;gap:8px;">
+              <sc-for list="{{ deviceChips }}" as="d" hint-placeholder-count="3">
+                <div onClick="{{ d.select }}" style="padding:7px 16px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ d.activeBg }};color:{{ d.activeColor }};border:1px solid {{ d.activeBorder }};">{{ d.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Issue description</div>
+            <textarea value="{{ jobIssue }}" onChange="{{ onJobIssueChange }}" placeholder="Describe the reported issue…" style="width:100%;min-height:70px;border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:11px 13px;font-size:13px;font-family:'Manrope',sans-serif;color:var(--ink);resize:vertical;"></textarea>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Assigned technician</div>
+            <div style="display:flex;gap:8px;">
+              <sc-for list="{{ techChips }}" as="t" hint-placeholder-count="2">
+                <div onClick="{{ t.select }}" style="padding:7px 16px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ t.activeBg }};color:{{ t.activeColor }};border:1px solid {{ t.activeBorder }};">{{ t.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Labor &amp; parts</div>
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;">
+              <sc-for list="{{ jobLines }}" as="l" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-soft);">
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:700;">{{ l.name }}</div>
+                    <div style="font-size:11.5px;color:var(--ink-faint);font-weight:600;">₱{{ l.price }} each</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div onClick="{{ l.dec }}" style="width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);">−</div>
+                    <span style="font-size:13px;font-weight:800;width:16px;text-align:center;">{{ l.qty }}</span>
+                    <div onClick="{{ l.inc }}" style="width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;color:var(--ink-soft);">+</div>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:800;width:80px;text-align:right;">₱{{ l.lineTotal }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:var(--sunk);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;font-size:15px;font-weight:800;">
+            <span>Estimated total</span><span>{{ jobTotal }}</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line-soft);position:sticky;bottom:0;background:#fff;">
+          <div onClick="{{ closeJobModal }}" style="border:1px solid var(--line);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Cancel</div>
+          <div onClick="{{ completeJob }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;">Create Job Order</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- RECEIPT MODAL -->
+  <sc-if value="{{ showReceipt }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,16,22,0.5);display:flex;align-items:center;justify-content:center;z-index:55;font-family:'Manrope',sans-serif;">
+      <div style="background:#fff;border-radius:18px;width:420px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);padding:28px;" id="receipt-print-area">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div style="font-weight:800;font-size:16px;">PC BEE</div>
+          <div style="font-size:12px;color:var(--ink-faint);font-weight:600;margin-top:2px;">{{ receiptData.kind }} · {{ receiptData.refLabel }}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--line);">
+          <span>{{ receiptData.party }}</span><span>{{ receiptData.method }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--line);">
+          <sc-for list="{{ receiptData.lines }}" as="l" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+              <span style="color:var(--ink-soft);font-weight:600;">{{ l.qty }}× {{ l.name }}</span>
+              <span style="font-weight:700;">{{ l.total }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>Subtotal</span><span>{{ receiptData.subtotal }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);font-weight:600;"><span>VAT</span><span>{{ receiptData.vat }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding-top:8px;border-top:1px solid var(--line);"><span>Total</span><span>{{ receiptData.total }}</span></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:24px;" data-print-hide="true" class="no-print">
+          <div onClick="{{ closeReceipt }}" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Close</div>
+          <div onClick="{{ printReceipt }}" style="flex:1;background:var(--ink);color:#fff;border-radius:10px;padding:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18h12v4H6v-4z"/><path d="M6 14h12v4H6z"/><rect x="4" y="9" width="16" height="7" rx="1"/></svg>Print Receipt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- EMPLOYEE EDIT MODAL -->
+  <sc-if value="{{ showEmployeeEdit }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,16,22,0.5);display:flex;align-items:center;justify-content:center;z-index:55;font-family:'Manrope',sans-serif;">
+      <div style="background:#fff;border-radius:18px;width:440px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+        <div style="padding:20px 24px;border-bottom:1px solid var(--line-soft);font-size:16px;font-weight:800;">Edit Employee Account</div>
+        <div style="padding:22px 24px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--ink-soft);">Email</span>
+            <div style="border:1px solid var(--line);background:var(--sunk);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--ink-faint);">name@pcbee.com</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Role</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <sc-for list="{{ employeeEditRoleChips }}" as="r" hint-placeholder-count="4">
+                <div onClick="{{ r.select }}" style="padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ r.activeBg }};color:{{ r.activeColor }};border:1px solid {{ r.activeBorder }};">{{ r.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line-soft);">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">Force password reset</div>
+              <div style="font-size:11.5px;color:var(--ink-faint);margin-top:1px;">Require a new password on next sign-in</div>
+            </div>
+            <div style="width:40px;height:22px;border-radius:20px;background:var(--accent);position:relative;flex-shrink:0;"><div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:3px;left:21px;"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line-soft);">
+          <div onClick="{{ closeEmployeeEdit }}" style="border:1px solid var(--line);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;">Cancel</div>
+          <div onClick="{{ saveEmployeeEdit }}" style="background:var(--ink);color:#fff;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;">Save Changes</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOAST -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 22px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.25);z-index:60;display:flex;align-items:center;gap:10px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7ee0a0" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+      {{ toast }}
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    screen: 'dashboard', mode: 'list', selected: null, role: 'admin',
+    posCart: {}, isLogin: false, sidebarOpen: true,
+    searchQuery: '', showNotifications: false, showUserMenu: false,
+    deletedIds: {}, openMenu: null,
+    notifEmail: true, notifLowStock: true, notifSms: false,
+    showReceipt: false, receiptData: null, showEmployeeEdit: false, employeeEditRole: '',
+    location: 'Main Branch', showLocationMenu: false, posSearch: '',
+    showSaleModal: false, showJobModal: false,
+    saleQty: [1, 0, 0, 0], salePayment: 'Cash', saleCustomer: 'Walk-in Customer',
+    jobQty: [1, 1, 0], jobDevice: 'Laptop', jobTech: '', jobIssue: '',
+    toast: null,
+  };
+
+  clearToastLater() {
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+
+  renderVals() {
+    const s = this.state.screen;
+    const mode = this.state.mode;
+    const titles = {
+      dashboard: ['Dashboard', "Today's overview across the shop"],
+      products: ['Products', 'Inventory system'],
+      sales: ['Sales', 'Services & Sales system'],
+      customers: ['Customers', 'Customer system'],
+      employees: ['Employees & Accounts', 'EMS system'],
+      service: ['Service', 'Job orders and tickets'],
+      payments: ['Payments', 'Services & Sales system'],
+      orders: ['Orders', 'Inventory system'],
+      suppliers: ['Suppliers', 'Inventory system'],
+      pos: ['Point of Sale', 'Sales terminal — tap a product to add it to the cart'],
+      techdash: ['My Jobs', 'Job orders assigned to you'],
+      auditlogs: ['Audit Logs', 'System-wide action history'],
+      settings: ['Settings', 'Shop profile, tax and notification preferences'],
+      reports: ['Reports', 'Sales, inventory and technician performance'],
+      unauthorized: ['Access Denied', "You don't have permission to view this page"],
+      locations: ['Locations', 'Branches and warehouses'],
+    };
+    const isAuditLogs = s === 'auditlogs';
+    const isSettings = s === 'settings';
+    const isReports = s === 'reports';
+    const isUnauthorized = s === 'unauthorized';
+    const isLocations = s === 'locations';
+    const locationNames = ['Main Branch', 'Warehouse Annex'];
+    const locationChips = locationNames.map(name => ({
+      name, weight: this.state.location === name ? '800' : '600', color: this.state.location === name ? 'var(--accent)' : 'var(--ink-soft)',
+      select: () => this.setState({ location: name, showLocationMenu: false }),
+    }));
+    const locations = [
+      { name: 'Main Branch', address: '112 Rizal St, Poblacion', employeeCount: 4, skuCount: 5, status: 'Active', badgeTint: '#e7f6ec', badgeColor: '#177a45' },
+      { name: 'Warehouse Annex', address: 'Km 8 National Highway', employeeCount: 1, skuCount: 5, status: 'Active', badgeTint: '#e7f6ec', badgeColor: '#177a45' },
+    ];
+    const query = this.state.searchQuery.trim().toLowerCase();
+    const matches = (text) => !query || String(text).toLowerCase().includes(query);
+    const notifications = [
+      { initial: '!', tint: '#fbeaea', color: '#c22a2a', title: 'Kingston NV2 500GB SSD is low on stock (3 left)', time: '25m ago' },
+      { initial: 'PO', tint: '#eeeeff', color: '#3f3bda', title: 'Purchase order #204 marked Awaiting Arrival', time: '1h ago' },
+      { initial: 'JO', tint: '#fcf1de', color: '#a45a08', title: 'New job order JO-118 assigned to Clyde Macabangon', time: '2h ago' },
+    ];
+    const toggleField = (key, label, detail) => ({
+      label, detail, trackColor: this.state[key] ? '#3f3bda' : '#e1e1e6', knobLeft: this.state[key] ? '21px' : '3px',
+      toggle: () => this.setState(st => ({ [key]: !st[key] })),
+    });
+    const settingsToggles = [
+      toggleField('notifEmail', 'Email notifications', 'Order, sale and job order updates by email'),
+      toggleField('notifLowStock', 'Low stock alerts', 'Notify when a product hits its re-order level'),
+      toggleField('notifSms', 'SMS alerts', 'Text message for urgent job order updates'),
+    ];
+    const auditLogs = [
+      { initial: 'AT', tint: '#eeeeff', color: '#3f3bda', actor: 'Aj Tollo', action: 'Updated selling price', entity: 'Product', time: 'Today, 10:41' },
+      { initial: 'RL', tint: '#e7f6ec', color: '#177a45', actor: 'Rey Larombe', action: 'Recorded a new sale', entity: 'Sale', time: 'Today, 10:20' },
+      { initial: 'CM', tint: '#fcf1de', color: '#a45a08', actor: 'Clyde Macabangon', action: 'Marked job order as Completed', entity: 'Job Order', time: 'Yesterday, 15:22' },
+      { initial: 'AT', tint: '#eeeeff', color: '#3f3bda', actor: 'Aj Tollo', action: 'Created purchase order', entity: 'Order', time: 'Yesterday, 09:12' },
+      { initial: 'BF', tint: '#fbeaea', color: '#c22a2a', actor: 'Bea Fernandez', action: 'Updated job order status', entity: 'Job Order', time: 'Jul 21, 13:48' },
+      { initial: 'AT', tint: '#eeeeff', color: '#3f3bda', actor: 'Aj Tollo', action: 'Signed in', entity: 'Account', time: 'Jul 21, 08:03' },
+    ];
+    const role = this.state.role;
+    const isRoleSales = role === 'sales';
+    const isRoleNotSales = !isRoleSales;
+    const roleChip = (active) => active ? { Bg: '#ffffff', Color: '#15171c' } : { Bg: 'transparent', Color: '#61646f' };
+    const rAdmin = roleChip(role === 'admin'), rSales = roleChip(role === 'sales'), rTech = roleChip(role === 'tech');
+    const isHome = s === 'dashboard' || s === 'techdash';
+    const isPos = s === 'pos';
+    const isTechDash = s === 'techdash';
+    const isListMode = mode === 'list';
+    const isViewMode = mode === 'view';
+    const isCreateMode = mode === 'create';
+    const backLabel = titles[s][0];
+    const isRoleAdmin = role === 'admin';
+    const isRoleTech = role === 'tech';
+    const isRoleTechOff = !isRoleTech;
+    const isRoleSalesOff = !isRoleSales;
+
+    const goBack = () => this.setState({ mode: 'list' });
+    const goList = (scr) => () => this.setState({ screen: scr, mode: 'list' });
+
+    // --- Sale modal business logic ---
+    const saleCatalog = [
+      { name: 'Intel Core i5-13400F', price: 7850 },
+      { name: 'Kingston NV2 500GB SSD', price: 1890 },
+      { name: 'ASUS TUF B760M-PLUS', price: 9200 },
+      { name: 'Corsair Vengeance 16GB', price: 2150 },
+    ];
+    const saleQty = this.state.saleQty;
+    const saleStock = { 'Intel Core i5-13400F': 46, 'Kingston NV2 500GB SSD': 3, 'ASUS TUF B760M-PLUS': 14, 'Corsair Vengeance 16GB': 0 };
+    const saleLines = saleCatalog.map((it, i) => {
+      const stock = saleStock[it.name] ?? 99;
+      return {
+        name: it.name, price: it.price, qty: saleQty[i], lineTotal: it.price * saleQty[i], stock, incOpacity: saleQty[i] >= stock ? 0.4 : 1,
+        inc: () => this.setState(s => { const q = [...s.saleQty]; q[i] = Math.min(q[i] + 1, stock); return { saleQty: q }; }),
+        dec: () => this.setState(s => { const q = [...s.saleQty]; q[i] = Math.max(q[i] - 1, 0); return { saleQty: q }; }),
+      };
+    });
+    const saleSubtotal = saleLines.reduce((sum, l) => sum + l.lineTotal, 0);
+    const saleVat = Math.round(saleSubtotal * 0.12);
+    const saleTotal = saleSubtotal + saleVat;
+    const saleItemCount = saleLines.reduce((n, l) => n + l.qty, 0);
+    const chipStyle = (active) => active
+      ? { activeBg: '#eeeeff', activeColor: '#3f3bda', activeBorder: '#3f3bda' }
+      : { activeBg: '#ffffff', activeColor: '#61646f', activeBorder: '#e9e9ee' };
+    const customerChipNames = ['Walk-in Customer', 'Marco De Guzman', 'Alyssa Reyes', 'Kevin Santos'];
+    const customerChips = customerChipNames.map(name => ({
+      name, ...chipStyle(this.state.saleCustomer === name),
+      select: () => this.setState({ saleCustomer: name }),
+    }));
+    const paymentMethods = ['Cash', 'GCash', 'Card'];
+    const paymentChips = paymentMethods.map(m => ({ name: m, ...chipStyle(this.state.salePayment === m), select: () => this.setState({ salePayment: m }) }));
+    const fmtPeso = (n) => '₱' + n.toLocaleString('en-US');
+    const completeSale = () => {
+      const receipt = {
+        kind: 'Sales Receipt', refLabel: '#SL-' + Math.floor(3000 + Math.random() * 900),
+        party: this.state.saleCustomer, method: this.state.salePayment,
+        lines: saleLines.filter(l => l.qty > 0).map(l => ({ name: l.name, qty: l.qty, total: fmtPeso(l.lineTotal) })),
+        subtotal: fmtPeso(saleSubtotal), vat: fmtPeso(saleVat), total: fmtPeso(saleTotal),
+      };
+      this.setState({ showSaleModal: false, showReceipt: true, receiptData: receipt, saleQty: [1, 0, 0, 0], saleCustomer: 'Walk-in Customer', salePayment: 'Cash' });
+    };
+
+    // --- Job order modal business logic ---
+    const jobCatalog = [
+      { name: 'Diagnostic & Labor Fee', price: 500 },
+      { name: 'Thermal Paste Application', price: 150 },
+      { name: 'Replacement Part (generic)', price: 1200 },
+    ];
+    const jobQty = this.state.jobQty;
+    const jobLines = jobCatalog.map((it, i) => ({
+      name: it.name, price: it.price, qty: jobQty[i], lineTotal: it.price * jobQty[i],
+      inc: () => this.setState(s => { const q = [...s.jobQty]; q[i] = Math.min(q[i] + 1, 20); return { jobQty: q }; }),
+      dec: () => this.setState(s => { const q = [...s.jobQty]; q[i] = Math.max(q[i] - 1, 0); return { jobQty: q }; }),
+    }));
+    const jobTotal = jobLines.reduce((sum, l) => sum + l.lineTotal, 0);
+    const deviceTypes = ['Laptop', 'Desktop', 'Peripheral'];
+    const deviceChips = deviceTypes.map(d => ({ name: d, ...chipStyle(this.state.jobDevice === d), select: () => this.setState({ jobDevice: d }) }));
+    const technicians = ['Clyde Macabangon', 'Bea Fernandez'];
+    const techChips = technicians.map(t => ({ name: t, ...chipStyle(this.state.jobTech === t), select: () => this.setState({ jobTech: t }) }));
+    const completeJob = () => {
+      const techLabel = this.state.jobTech || 'Unassigned';
+      const receipt = {
+        kind: 'Job Order Receipt', refLabel: 'JO-' + Math.floor(120 + Math.random() * 90),
+        party: techLabel, method: this.state.jobDevice,
+        lines: jobLines.filter(l => l.qty > 0).map(l => ({ name: l.name, qty: l.qty, total: fmtPeso(l.lineTotal) })),
+        subtotal: fmtPeso(jobTotal), vat: '—', total: fmtPeso(jobTotal),
+      };
+      this.setState({ showJobModal: false, showReceipt: true, receiptData: receipt, jobQty: [1, 1, 0], jobTech: '', jobIssue: '', toast: `Job order created — notified ${techLabel}` });
+      this.clearToastLater();
+    };
+
+    // --- raw data ---
+    const productsRaw = [
+      { id: 1024, name: 'Intel Core i5-13400F', sku: 'PCB-1024', category: 'Processors', quantity: 46, low: false, qtyColor: '#15171c', status: 'Available', statusTint: '#e7f6ec', statusColor: '#177a45', imgTint: '#eeeeff', imgColor: '#3f3bda', created: 'Jun 12, 2026', price: '₱7,850', priceNum: 7850, byLocation: [{ location: 'Main Branch', qty: 30 }, { location: 'Warehouse Annex', qty: 16 }] },
+      { id: 1025, name: 'Kingston NV2 500GB SSD', sku: 'PCB-1025', category: 'Storage', quantity: 3, low: true, qtyColor: '#c22a2a', status: 'Available', statusTint: '#e7f6ec', statusColor: '#177a45', imgTint: '#fcf1de', imgColor: '#a45a08', created: 'Jun 10, 2026', price: '₱1,890', priceNum: 1890, byLocation: [{ location: 'Main Branch', qty: 3 }, { location: 'Warehouse Annex', qty: 0 }] },
+      { id: 1026, name: 'ASUS TUF B760M-PLUS', sku: 'PCB-1026', category: 'Motherboards', quantity: 14, low: false, qtyColor: '#15171c', status: 'Available', statusTint: '#e7f6ec', statusColor: '#177a45', imgTint: '#e7f6ec', imgColor: '#177a45', created: 'Jun 9, 2026', price: '₱9,200', priceNum: 9200, byLocation: [{ location: 'Main Branch', qty: 8 }, { location: 'Warehouse Annex', qty: 6 }] },
+      { id: 1027, name: 'Corsair Vengeance 16GB', sku: 'PCB-1027', category: 'Memory', quantity: 0, low: true, qtyColor: '#c22a2a', status: 'Out of Stock', statusTint: '#fbeaea', statusColor: '#c22a2a', imgTint: '#fbeaea', imgColor: '#c22a2a', created: 'Jun 3, 2026', price: '₱2,150', priceNum: 2150, byLocation: [{ location: 'Main Branch', qty: 0 }, { location: 'Warehouse Annex', qty: 0 }] },
+      { id: 1028, name: 'NZXT H5 Flow Case', sku: 'PCB-1028', category: 'Casing', quantity: 22, low: false, qtyColor: '#15171c', status: 'Available', statusTint: '#e7f6ec', statusColor: '#177a45', imgTint: '#eeeeff', imgColor: '#3f3bda', created: 'May 28, 2026', price: '₱4,300', priceNum: 4300, byLocation: [{ location: 'Main Branch', qty: 14 }, { location: 'Warehouse Annex', qty: 8 }] },
+    ];
+    const salesRaw = [
+      { id: 3391, customer: 'Marco De Guzman', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', items: [{ name: 'Intel Core i5-13400F', qty: 1, price: '₱7,850' }], total: '₱7,850', handler: 'Rey Larombe', handlerInitial: 'RL', handlerTint: '#eeeeff', handlerColor: '#3f3bda', created: 'Today, 10:20' },
+      { id: 3390, customer: 'Alyssa Reyes', status: 'Pending', statusTint: '#fcf1de', statusColor: '#a45a08', items: [{ name: 'ASUS TUF B760M-PLUS', qty: 1, price: '₱9,200' }], total: '₱9,200', handler: 'Clyde Macabangon', handlerInitial: 'CM', handlerTint: '#fcf1de', handlerColor: '#a45a08', created: 'Today, 09:05' },
+      { id: 3389, customer: 'No Selected Customer', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', items: [{ name: 'NZXT H5 Flow Case', qty: 1, price: '₱4,300' }], total: '₱4,300', handler: 'Aj Tollo', handlerInitial: 'AT', handlerTint: '#e7f6ec', handlerColor: '#177a45', created: 'Yesterday, 16:40' },
+      { id: 3388, customer: 'Kevin Santos', status: 'Refunded', statusTint: '#fbeaea', statusColor: '#c22a2a', items: [{ name: 'Corsair Vengeance 16GB', qty: 1, price: '₱2,150' }], total: '₱2,150', handler: 'Rey Larombe', handlerInitial: 'RL', handlerTint: '#eeeeff', handlerColor: '#3f3bda', created: 'Yesterday, 14:12' },
+      { id: 3387, customer: 'Grace Villanueva', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', items: [{ name: 'Kingston NV2 500GB SSD', qty: 1, price: '₱1,890' }], total: '₱1,890', handler: 'Clyde Macabangon', handlerInitial: 'CM', handlerTint: '#fcf1de', handlerColor: '#a45a08', created: 'Jul 22, 11:02' },
+      { id: 3386, customer: 'Marco De Guzman', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', items: [
+          { name: 'Full PC Build — Ryzen 5', qty: 1, price: '₱32,500' },
+          { name: 'Corsair Vengeance 16GB', qty: 2, price: '₱2,150' },
+          { name: 'NZXT H5 Flow Case', qty: 1, price: '₱4,300' },
+        ], total: '₱38,400', handler: 'Aj Tollo', handlerInitial: 'AT', handlerTint: '#e7f6ec', handlerColor: '#177a45', created: 'Jul 20, 17:30' },
+    ];
+    const customersRaw = [
+      { name: 'Marco De Guzman', initial: 'MD', tint: '#eeeeff', color: '#3f3bda', email: 'marco.deguzman@gmail.com', standing: 'Good', standingTint: '#e7f6ec', standingColor: '#177a45', created: 'Feb 14, 2026' },
+      { name: 'Alyssa Reyes', initial: 'AR', tint: '#fcf1de', color: '#a45a08', email: 'alyssa.reyes@gmail.com', standing: 'Good', standingTint: '#e7f6ec', standingColor: '#177a45', created: 'Mar 2, 2026' },
+      { name: 'Kevin Santos', initial: 'KS', tint: '#fbeaea', color: '#c22a2a', email: 'kevin.santos@gmail.com', standing: 'Watch', standingTint: '#fcf1de', standingColor: '#a45a08', created: 'Apr 19, 2026' },
+      { name: 'Grace Villanueva', initial: 'GV', tint: '#e7f6ec', color: '#177a45', email: 'grace.villanueva@gmail.com', standing: 'Good', standingTint: '#e7f6ec', standingColor: '#177a45', created: 'May 30, 2026' },
+      { name: 'Ramon Cruz', initial: 'RC', tint: '#eeeeff', color: '#3f3bda', email: 'ramon.cruz@gmail.com', standing: 'Suspended', standingTint: '#fbeaea', standingColor: '#c22a2a', created: 'Jun 8, 2026' },
+    ];
+    const employeesRaw = [
+      { name: 'Aj Tollo', initial: 'AT', tint: '#eeeeff', color: '#3f3bda', status: 'Online', statusTint: '#e7f6ec', statusColor: '#177a45', position: 'Admin', role: 'Owner', joined: 'Jan 10, 2024' },
+      { name: 'Rey Larombe', initial: 'RL', tint: '#e7f6ec', color: '#177a45', status: 'Online', statusTint: '#e7f6ec', statusColor: '#177a45', position: 'Sales', role: 'Cashier', joined: 'Mar 4, 2024' },
+      { name: 'Clyde Macabangon', initial: 'CM', tint: '#fcf1de', color: '#a45a08', status: 'Offline', statusTint: '#f1f1f4', statusColor: '#61646f', position: 'Technician', role: 'Repair Lead', joined: 'Jun 21, 2024' },
+      { name: 'Bea Fernandez', initial: 'BF', tint: '#fbeaea', color: '#c22a2a', status: 'Offline', statusTint: '#f1f1f4', statusColor: '#61646f', position: 'Technician', role: 'Technician', joined: 'Sep 2, 2024' },
+      { name: 'Noel Rivera', initial: 'NR', tint: '#eeeeff', color: '#3f3bda', status: 'Online', statusTint: '#e7f6ec', statusColor: '#177a45', position: 'Sales', role: 'Cashier', joined: 'Jan 15, 2025' },
+    ];
+    const servicesRaw = [
+      { id: 'JO-118', status: 'In Progress', statusTint: '#fcf1de', statusColor: '#a45a08', type: 'Laptop Repair', assigned: 'Clyde Macabangon', assignedInitial: 'CM', assignedTint: '#fcf1de', assignedColor: '#a45a08', cost: '₱1,450', created: 'Today, 09:40' },
+      { id: 'JO-117', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', type: 'Data Recovery', assigned: 'Bea Fernandez', assignedInitial: 'BF', assignedTint: '#fbeaea', assignedColor: '#c22a2a', cost: '₱2,900', created: 'Yesterday, 15:20' },
+      { id: 'JO-116', status: 'Awaiting Parts', statusTint: '#fbeaea', statusColor: '#c22a2a', type: 'GPU Replacement', assigned: 'Clyde Macabangon', assignedInitial: 'CM', assignedTint: '#fcf1de', assignedColor: '#a45a08', cost: '₱6,200', created: 'Jul 21, 11:05' },
+      { id: 'JO-115', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', type: 'OS Reinstall', assigned: 'Bea Fernandez', assignedInitial: 'BF', assignedTint: '#fbeaea', assignedColor: '#c22a2a', cost: '₱650', created: 'Jul 19, 13:48' },
+      { id: 'JO-114', status: 'Completed', statusTint: '#e7f6ec', statusColor: '#177a45', type: 'PC Build', assigned: 'Clyde Macabangon', assignedInitial: 'CM', assignedTint: '#fcf1de', assignedColor: '#a45a08', cost: '₱4,100', created: 'Jul 17, 10:12' },
+    ];
+    const ordersRaw = [
+      { supplier: 'DX Components Inc.', initial: 'DX', tint: '#ffe3c9', color: '#a45a08', status: 'Awaiting Arrival', statusTint: '#fcf1de', statusColor: '#a45a08', productCount: 6, qty: 120, expected: 'Jul 28, 2026', created: 'Jul 15, 2026' },
+      { supplier: 'NexTech Distribution', initial: 'NX', tint: '#dbe4ff', color: '#3f3bda', status: 'Draft', statusTint: '#f1f1f4', statusColor: '#61646f', productCount: 3, qty: 40, expected: 'TBD', created: 'Jul 22, 2026' },
+      { supplier: 'Global Parts Trading', initial: 'GP', tint: '#e2f5e8', color: '#177a45', status: 'Delivered', statusTint: '#e7f6ec', statusColor: '#177a45', productCount: 9, qty: 210, expected: 'Jul 10, 2026', created: 'Jun 30, 2026' },
+      { supplier: 'CoreTech Supply', initial: 'CT', tint: '#fbeaea', color: '#c22a2a', status: 'Cancelled', statusTint: '#fbeaea', statusColor: '#c22a2a', productCount: 2, qty: 15, expected: '—', created: 'Jun 18, 2026' },
+    ];
+    const suppliersRaw = [
+      { name: 'DX Components Inc.', initial: 'DX', tint: '#ffe3c9', color: '#a45a08', relationship: 'Primary', remarks: 'Best pricing on processors and boards', created: 'Jan 8, 2024' },
+      { name: 'NexTech Distribution', initial: 'NX', tint: '#dbe4ff', color: '#3f3bda', relationship: 'Secondary', remarks: 'Reliable for memory and storage', created: 'May 3, 2024' },
+      { name: 'Global Parts Trading', initial: 'GP', tint: '#e2f5e8', color: '#177a45', relationship: 'Primary', remarks: 'Fast turnaround on bulk orders', created: 'Aug 14, 2024' },
+      { name: 'CoreTech Supply', initial: 'CT', tint: '#fbeaea', color: '#c22a2a', relationship: 'Occasional', remarks: 'Used for overflow / rush orders only', created: 'Feb 27, 2025' },
+    ];
+
+    // --- POS cart (Sales role) ---
+    const posCart = this.state.posCart;
+    const posQuery = this.state.posSearch.trim().toLowerCase();
+    const posProducts = productsRaw.filter(p => !posQuery || p.name.toLowerCase().includes(posQuery) || p.sku.toLowerCase().includes(posQuery)).map(p => {
+      const qty = posCart[p.id] || 0;
+      return {
+        ...p, cartQty: qty,
+        add: () => this.setState(st => ({ posCart: { ...st.posCart, [p.id]: (st.posCart[p.id] || 0) + 1 } })),
+        dec: () => this.setState(st => { const c = { ...st.posCart }; c[p.id] = Math.max((c[p.id] || 0) - 1, 0); return { posCart: c }; }),
+      };
+    });
+    const posCartLines = posProducts.filter(p => p.cartQty > 0).map(p => ({
+      name: p.name, qty: p.cartQty, lineTotal: p.priceNum * p.cartQty, dec: p.dec, add: p.add,
+    }));
+    const posSubtotal = posCartLines.reduce((sum, l) => sum + l.lineTotal, 0);
+    const posVat = Math.round(posSubtotal * 0.12);
+    const posTotal = posSubtotal + posVat;
+    const posItemCount = posCartLines.reduce((n, l) => n + l.qty, 0);
+    const posCheckout = () => {
+      const receipt = {
+        kind: 'POS Sales Receipt', refLabel: '#SL-' + Math.floor(3000 + Math.random() * 900),
+        party: 'Walk-in Customer', method: 'Cash',
+        lines: posCartLines.map(l => ({ name: l.name, qty: l.qty, total: fmtPeso(l.lineTotal) })),
+        subtotal: fmtPeso(posSubtotal), vat: fmtPeso(posVat), total: fmtPeso(posTotal),
+      };
+      this.setState({ posCart: {}, posSearch: '', showReceipt: true, receiptData: receipt });
+    };
+
+    // --- Low stock ---
+    const lowStockProducts = productsRaw.filter(p => p.low);
+    const goLowStock = () => this.setState({ screen: 'products', mode: 'list' });
+
+    // --- Reports ---
+    const salesByPeriod = [
+      { label: 'Mon', value: 42 }, { label: 'Tue', value: 58 }, { label: 'Wed', value: 35 },
+      { label: 'Thu', value: 71 }, { label: 'Fri', value: 88 }, { label: 'Sat', value: 95 }, { label: 'Sun', value: 60 },
+    ];
+    const maxSalesVal = Math.max(...salesByPeriod.map(d => d.value));
+    const salesBars = salesByPeriod.map(d => ({ ...d, heightPct: Math.round((d.value / maxSalesVal) * 100) }));
+    const techProductivity = [
+      { name: 'Clyde Macabangon', completed: 24, avgHours: '3.2h' },
+      { name: 'Bea Fernandez', completed: 18, avgHours: '4.1h' },
+    ];
+    const inventoryValuation = productsRaw.reduce((sum, p) => sum + p.priceNum * p.quantity, 0);
+
+    // --- Technician "My Jobs" ---
+    const myTech = 'Clyde Macabangon';
+    const myJobs = servicesRaw.filter(j => j.assigned === myTech).map(j => ({ ...j, onView: () => this.setState({ mode: 'view', screen: 'service', selected: j }) }));
+    const myOpenCount = myJobs.filter(j => j.status !== 'Completed').length;
+    const myCompletedTodayCount = myJobs.filter(j => j.status === 'Completed').length;
+
+    // --- detail/create computed per current screen ---
+    let viewEyebrow = '', viewTitle = '', viewBadge = '', viewBadgeTint = '#f1f1f4', viewBadgeColor = '#61646f';
+    let viewRows = [], viewRelatedTitle = '', viewRelated = [];
+    let createTitle = '', createFields = [];
+
+    if (s === 'products') {
+      const p = this.state.selected || productsRaw[0];
+      viewEyebrow = `#${p.id}`; viewTitle = p.name; viewBadge = p.status; viewBadgeTint = p.statusTint; viewBadgeColor = p.statusColor;
+      viewRows = [{ label: 'Barcode / SKU', value: p.sku }, { label: 'Selling price', value: p.price }, { label: 'Category', value: p.category }, { label: 'Quantity in stock', value: String(p.quantity) }, { label: 'Created', value: p.created }];
+      viewRelatedTitle = 'Stock by Location';
+      viewRelated = p.byLocation.map(l => ({ initial: l.location.slice(0, 2).toUpperCase(), tint: '#eeeeff', color: '#3f3bda', title: l.location, detail: l.qty <= 3 ? 'Low at this location' : 'In stock', value: String(l.qty) + ' pcs' }));
+      createTitle = 'New Product';
+      createFields = [{ label: 'Product name', placeholder: 'e.g. Intel Core i5-13400F' }, { label: 'Barcode / SKU', placeholder: 'Scan or type barcode' }, { label: 'Category', placeholder: 'e.g. Processors' }, { label: 'Selling price', placeholder: '₱0.00' }, { label: 'Re-order level', placeholder: '10' }, { label: 'Location', placeholder: 'Main Branch / Warehouse Annex' }, { label: 'Supplier', placeholder: 'Select supplier' }, { label: 'Serialized', placeholder: 'Yes / No' }];
+    } else if (s === 'sales') {
+      const sa = this.state.selected || salesRaw[0];
+      viewEyebrow = `Sale #${sa.id}`; viewTitle = sa.customer; viewBadge = sa.status; viewBadgeTint = sa.statusTint; viewBadgeColor = sa.statusColor;
+      viewRows = [{ label: 'Items', value: `${sa.items.length} line item(s), ${sa.items.reduce((n, it) => n + it.qty, 0)} pcs` }, { label: 'Total price', value: sa.total }, { label: 'Handled by', value: sa.handler }, { label: 'Created', value: sa.created }];
+      viewRelatedTitle = 'Items Sold';
+      viewRelated = sa.items.map(it => ({ initial: String(it.qty) + '×', tint: '#eeeeff', color: '#3f3bda', title: it.name, detail: `${it.price} each`, value: it.price }));
+      createTitle = 'New Sale';
+      createFields = [{ label: 'Customer', placeholder: 'Search or select customer' }, { label: 'Product', placeholder: 'Search product' }, { label: 'Quantity', placeholder: '1' }, { label: 'Payment method', placeholder: 'Cash / GCash / Card' }];
+    } else if (s === 'customers') {
+      const c = this.state.selected || customersRaw[0];
+      viewEyebrow = 'Customer'; viewTitle = c.name; viewBadge = c.standing; viewBadgeTint = c.standingTint; viewBadgeColor = c.standingColor;
+      viewRows = [{ label: 'Email', value: c.email }, { label: 'Standing', value: c.standing }, { label: 'Created', value: c.created }];
+      viewRelatedTitle = 'Purchase History';
+      viewRelated = [
+        { initial: 'S1', tint: '#eeeeff', color: '#3f3bda', title: 'Sale #3391 — Completed', detail: 'Intel Core i5-13400F', value: '₱7,850' },
+        { initial: 'S2', tint: '#e7f6ec', color: '#177a45', title: 'Sale #3386 — Completed', detail: 'Full PC Build — Ryzen 5', value: '₱38,400' },
+      ];
+      createTitle = 'New Customer';
+      createFields = [{ label: 'First name', placeholder: 'Juan' }, { label: 'Last name', placeholder: 'Dela Cruz' }, { label: 'Email', placeholder: 'name@email.com' }, { label: 'Phone', placeholder: '+63 9xx xxx xxxx' }];
+    } else if (s === 'employees') {
+      const e = this.state.selected || employeesRaw[0];
+      viewEyebrow = e.position; viewTitle = e.name; viewBadge = e.status; viewBadgeTint = e.statusTint; viewBadgeColor = e.statusColor;
+      viewRows = [{ label: 'Position', value: e.position }, { label: 'Role', value: e.role }, { label: 'Joined', value: e.joined }];
+      viewRelatedTitle = 'Recent Job Orders Handled';
+      viewRelated = [
+        { initial: 'JO', tint: '#fcf1de', color: '#a45a08', title: 'JO-118 — Laptop Repair', detail: 'In Progress', value: '₱1,450' },
+        { initial: 'JO', tint: '#e7f6ec', color: '#177a45', title: 'JO-114 — PC Build', detail: 'Completed', value: '₱4,100' },
+      ];
+      this._currentEmployee = e;
+      createTitle = 'New Employee';
+      createFields = [{ label: 'First name', placeholder: 'Juan' }, { label: 'Last name', placeholder: 'Dela Cruz' }, { label: 'Position', placeholder: 'Technician' }, { label: 'Role', placeholder: 'Select role' }];
+    } else if (s === 'service') {
+      const j = this.state.selected || servicesRaw[0];
+      viewEyebrow = `Job Order #${j.id}`; viewTitle = j.type; viewBadge = j.status; viewBadgeTint = j.statusTint; viewBadgeColor = j.statusColor;
+      viewRows = [{ label: 'Type', value: j.type }, { label: 'Assigned technician', value: j.assigned }, { label: 'Total cost', value: j.cost }, { label: 'Created', value: j.created }];
+      viewRelatedTitle = 'Parts / Items Used';
+      viewRelated = [
+        { initial: 'IT', tint: '#eeeeff', color: '#3f3bda', title: 'Thermal paste', detail: 'Qty 1', value: '₱150' },
+        { initial: 'IT', tint: '#fcf1de', color: '#a45a08', title: 'Labor charge', detail: 'Diagnostic + repair', value: '₱1,300' },
+      ];
+      createTitle = 'New Job Order';
+      createFields = [{ label: 'Customer', placeholder: 'Search or select customer' }, { label: 'Device type', placeholder: 'Laptop / Desktop' }, { label: 'Issue description', placeholder: 'Describe the issue' }, { label: 'Assigned technician', placeholder: 'Select technician' }];
+    } else if (s === 'orders') {
+      const o = this.state.selected || ordersRaw[0];
+      viewEyebrow = 'Purchase Order'; viewTitle = o.supplier; viewBadge = o.status; viewBadgeTint = o.statusTint; viewBadgeColor = o.statusColor;
+      viewRows = [{ label: 'Products', value: `${o.productCount} products` }, { label: 'Total quantity', value: String(o.qty) }, { label: 'Expected arrival', value: o.expected }, { label: 'Created', value: o.created }];
+      viewRelatedTitle = 'Line Items';
+      viewRelated = [
+        { initial: 'LI', tint: '#eeeeff', color: '#3f3bda', title: 'Corsair Vengeance 16GB', detail: 'Ordered 60 · Delivered 0', value: '₱2,150 ea' },
+        { initial: 'LI', tint: '#e7f6ec', color: '#177a45', title: 'Kingston NV2 500GB SSD', detail: 'Ordered 60 · Delivered 0', value: '₱1,890 ea' },
+      ];
+      createTitle = 'New Purchase Order';
+      createFields = [{ label: 'Supplier', placeholder: 'Select supplier' }, { label: 'Expected arrival', placeholder: 'Select date' }, { label: 'Products', placeholder: 'Search product' }, { label: 'Quantity', placeholder: '0' }];
+    } else if (s === 'suppliers') {
+      const sup = this.state.selected || suppliersRaw[0];
+      viewEyebrow = `${sup.relationship} Supplier`; viewTitle = sup.name; viewBadge = sup.relationship; viewBadgeTint = '#eeeeff'; viewBadgeColor = '#3f3bda';
+      viewRows = [{ label: 'Relationship', value: sup.relationship }, { label: 'Remarks', value: sup.remarks }, { label: 'Created', value: sup.created }];
+      viewRelatedTitle = 'Products Supplied';
+      viewRelated = [
+        { initial: 'P1', tint: '#fcf1de', color: '#a45a08', title: 'Intel Core i5-13400F', detail: 'Processors', value: '₱7,850' },
+        { initial: 'P2', tint: '#e7f6ec', color: '#177a45', title: 'ASUS TUF B760M-PLUS', detail: 'Motherboards', value: '₱9,200' },
+      ];
+      createTitle = 'New Supplier';
+      createFields = [{ label: 'Name', placeholder: 'Company name' }, { label: 'Relationship', placeholder: 'Primary / Secondary' }, { label: 'Contact person', placeholder: 'Full name' }, { label: 'Remarks', placeholder: 'Notes' }];
+    }
+
+    let pageTitle, pageSubtitle;
+    if (isViewMode) { pageTitle = viewTitle; pageSubtitle = viewEyebrow; }
+    else if (isCreateMode) { pageTitle = createTitle; pageSubtitle = `New record in ${backLabel}`; }
+    else { [pageTitle, pageSubtitle] = titles[s]; }
+
+    return {
+      screen: s,
+      pageTitle, pageSubtitle,
+      isListMode, isViewMode, isCreateMode, backLabel, goBack,
+      viewEyebrow, viewTitle, viewBadge, viewBadgeTint, viewBadgeColor, viewRows, viewRelatedTitle, viewRelated,
+      isEmployeeDetailView: s === 'employees' && isViewMode,
+      createTitle, createFields,
+      isDashboard: s === 'dashboard', isDashboardOff: s !== 'dashboard',
+      isProducts: s === 'products', isProductsOff: s !== 'products', isProductsList: s === 'products' && isListMode,
+      isSales: s === 'sales', isSalesOff: s !== 'sales', isSalesList: s === 'sales' && isListMode,
+      isCustomers: s === 'customers', isCustomersOff: s !== 'customers', isCustomersList: s === 'customers' && isListMode,
+      isEmployees: s === 'employees', isEmployeesOff: s !== 'employees', isEmployeesList: s === 'employees' && isListMode,
+      isService: s === 'service', isServiceOff: s !== 'service', isServiceList: s === 'service' && isListMode,
+      isPayments: s === 'payments', isPaymentsOff: s !== 'payments',
+      isOrders: s === 'orders', isOrdersOff: s !== 'orders', isOrdersList: s === 'orders' && isListMode,
+      isSuppliers: s === 'suppliers', isSuppliersOff: s !== 'suppliers', isSuppliersList: s === 'suppliers' && isListMode,
+      isAuditLogs, isAuditLogsOff: !isAuditLogs, goAuditLogs: () => this.setState({ screen: 'auditlogs', mode: 'list' }),
+      isSettings, isSettingsOff: !isSettings, goSettings: () => this.setState({ screen: 'settings', mode: 'list', showUserMenu: false }),
+      isAppShell: !this.state.isLogin, isLogin: this.state.isLogin,
+      signIn: () => this.setState({ isLogin: false }),
+      signOut: () => this.setState({ isLogin: true, showUserMenu: false }),
+      sidebarWidth: this.state.sidebarOpen ? '260px' : '0px',
+      toggleSidebar: () => this.setState(st => ({ sidebarOpen: !st.sidebarOpen })),
+      searchQuery: this.state.searchQuery,
+      onSearchChange: (e) => this.setState({ searchQuery: e.target.value }),
+      showNotifications: this.state.showNotifications,
+      toggleNotifications: () => this.setState(st => ({ showNotifications: !st.showNotifications, showUserMenu: false })),
+      notifications,
+      showUserMenu: this.state.showUserMenu,
+      toggleUserMenu: () => this.setState(st => ({ showUserMenu: !st.showUserMenu, showNotifications: false })),
+      settingsToggles, auditLogs,
+      goDashboard: () => this.setState({ screen: role === 'tech' ? 'techdash' : 'dashboard', mode: 'list' }),
+      goPos: goList('pos'),
+      setRoleAdmin: () => this.setState({ role: 'admin', screen: 'dashboard', mode: 'list' }),
+      setRoleSales: () => this.setState({ role: 'sales', screen: 'pos', mode: 'list' }),
+      setRoleTech: () => this.setState({ role: 'tech', screen: 'techdash', mode: 'list' }),
+      isRoleSales, isRoleNotSales, isHome, isHomeOff: !isHome, isPos, isPosOff: !isPos, isTechDash,
+      roleAdminBg: rAdmin.Bg, roleAdminColor: rAdmin.Color,
+      roleSalesBg: rSales.Bg, roleSalesColor: rSales.Color,
+      roleTechBg: rTech.Bg, roleTechColor: rTech.Color,
+      goProducts: goList('products'),
+      goSales: goList('sales'),
+      goCustomers: goList('customers'),
+      goEmployees: goList('employees'),
+      goService: goList('service'),
+      goPayments: goList('payments'),
+      goOrders: goList('orders'),
+      goSuppliers: goList('suppliers'),
+      goProductsCreate: () => this.setState({ mode: 'create' }),
+      goSalesCreate: () => this.setState({ showSaleModal: true }),
+      goCustomersCreate: () => this.setState({ mode: 'create' }),
+      goEmployeesCreate: () => this.setState({ mode: 'create' }),
+      goServiceCreate: () => this.setState({ showJobModal: true }),
+      goOrdersCreate: () => this.setState({ mode: 'create' }),
+      goSuppliersCreate: () => this.setState({ mode: 'create' }),
+      goProductsViewFeatured: () => this.setState({ mode: 'view', selected: productsRaw[0] }),
+
+      showSaleModal: this.state.showSaleModal,
+      closeSaleModal: () => this.setState({ showSaleModal: false }),
+      saleLines, saleSubtotal: fmtPeso(saleSubtotal), saleVat: fmtPeso(saleVat), saleTotal: fmtPeso(saleTotal), saleItemCount,
+      customerChips, paymentChips, completeSale,
+
+      showJobModal: this.state.showJobModal,
+      closeJobModal: () => this.setState({ showJobModal: false }),
+      jobLines, jobTotal: fmtPeso(jobTotal), deviceChips, techChips, jobIssue: this.state.jobIssue,
+      onJobIssueChange: (e) => this.setState({ jobIssue: e.target.value }),
+      completeJob,
+
+      hasToast: !!this.state.toast, toast: this.state.toast || '',
+
+      posProducts, posCartLines, posSubtotal: fmtPeso(posSubtotal), posVat: fmtPeso(posVat), posTotal: fmtPeso(posTotal), posItemCount, posCheckout,
+      myJobs, myOpenCount, myCompletedTodayCount, myTech,
+
+      isReports, isReportsOff: !isReports, goReports: () => this.setState({ screen: 'reports', mode: 'list' }),
+      isUnauthorized, goUnauthorized: () => this.setState({ screen: 'unauthorized', mode: 'list' }),
+      salesBars, techProductivity, inventoryValuation: fmtPeso(inventoryValuation),
+
+      lowStockProducts, hasLowStock: lowStockProducts.length > 0, lowStockCount: lowStockProducts.length, goLowStock,
+
+      currentLocation: this.state.location, showLocationMenu: this.state.showLocationMenu,
+      toggleLocationMenu: () => this.setState(st => ({ showLocationMenu: !st.showLocationMenu })),
+      locationChips, isLocations, isLocationsOff: !isLocations,
+      goLocations: () => this.setState({ screen: 'locations', mode: 'list' }),
+      locations,
+      posSearch: this.state.posSearch, onPosSearchChange: (e) => this.setState({ posSearch: e.target.value }),
+
+      showReceipt: this.state.showReceipt, receiptData: this.state.receiptData || {},
+      closeReceipt: () => { this.setState({ showReceipt: false, toast: this.state.toast || 'Saved' }); this.clearToastLater(); },
+      printReceipt: () => window.print && window.print(),
+
+      isRoleAdmin, isRoleTech, isRoleTechOff, isRoleSalesOff,
+      showEmployeeEdit: this.state.showEmployeeEdit,
+      openEmployeeEdit: () => this.setState({ showEmployeeEdit: true, employeeEditRole: (this._currentEmployee && this._currentEmployee.role) || '' }),
+      closeEmployeeEdit: () => this.setState({ showEmployeeEdit: false }),
+      employeeEditRoleChips: ['Owner', 'Cashier', 'Technician', 'Repair Lead'].map(r => ({
+        name: r, ...chipStyle(this.state.employeeEditRole === r), select: () => this.setState({ employeeEditRole: r }),
+      })),
+      saveEmployeeEdit: () => { this.setState({ showEmployeeEdit: false, toast: 'Employee account updated' }); this.clearToastLater(); },
+
+      orderLogs: [
+        { initial: 'PO', tint: '#eeeeff', color: '#3f3bda', title: 'Purchase order #204 marked Awaiting Arrival', detail: '18x Corsair Vengeance 16GB RAM', time: '12m ago' },
+        { initial: 'RC', tint: '#e7f6ec', color: '#177a45', title: 'Order #198 received in full', detail: 'Confirmed by Aj Tollo', time: '1h ago' },
+        { initial: 'DR', tint: '#fcf1de', color: '#a45a08', title: 'New draft order created', detail: 'Supplier: NexTech Distribution', time: '3h ago' },
+        { initial: 'ED', tint: '#fbeaea', color: '#c22a2a', title: 'Order #191 edited — quantity revised', detail: '-4 units on GPU line item', time: 'Yesterday' },
+      ],
+      productLogs: [
+        { initial: 'ST', tint: '#fbeaea', color: '#c22a2a', title: 'Low inventory flagged', detail: 'Kingston NV2 500GB — 3 units left', time: '25m ago' },
+        { initial: 'UP', tint: '#eeeeff', color: '#3f3bda', title: 'Selling price updated', detail: 'Intel Core i5-13400F → ₱7,850', time: '2h ago' },
+        { initial: 'NP', tint: '#e7f6ec', color: '#177a45', title: 'New product added to catalog', detail: 'ASUS TUF Gaming B760M-PLUS', time: '5h ago' },
+        { initial: 'SD', tint: '#fcf1de', color: '#a45a08', title: 'Marked as Non-Serialize', detail: 'Generic SATA Cable 3-pack', time: 'Yesterday' },
+      ],
+
+      products: productsRaw.filter(p => !this.state.deletedIds['p' + p.id] && (s !== 'products' || matches(p.name) || matches(p.category))).map(p => ({
+        ...p, onView: () => this.setState({ mode: 'view', selected: p }),
+        showMenu: this.state.openMenu === 'p' + p.id,
+        toggleMenu: () => this.setState(st => ({ openMenu: st.openMenu === 'p' + p.id ? null : 'p' + p.id })),
+        deleteRow: () => { this.setState(st => ({ openMenu: null, deletedIds: { ...st.deletedIds, ['p' + p.id]: true }, toast: `Deleted ${p.name}` })); this.clearToastLater(); },
+      })),
+      productsEmpty: s === 'products' && query && productsRaw.filter(p => !this.state.deletedIds['p' + p.id] && (matches(p.name) || matches(p.category))).length === 0,
+      sales: salesRaw.filter(sa => s !== 'sales' || matches(sa.customer) || sa.items.some(it => matches(it.name))).map(sa => ({
+        ...sa,
+        productSummary: sa.items.length > 1 ? `${sa.items[0].name} +${sa.items.length - 1} more` : sa.items[0].name,
+        itemCount: sa.items.reduce((n, it) => n + it.qty, 0),
+        ...sa, onView: () => this.setState({ mode: 'view', selected: sa }),
+        showMenu: this.state.openMenu === 'sa' + sa.id,
+        toggleMenu: () => this.setState(st => ({ openMenu: st.openMenu === 'sa' + sa.id ? null : 'sa' + sa.id })),
+        deleteRow: () => { this.setState(st => ({ openMenu: null, toast: `Voided sale #${sa.id}` })); this.clearToastLater(); },
+      })),
+      customers: customersRaw.filter(c => s !== 'customers' || matches(c.name) || matches(c.email)).map(c => ({ ...c, onView: () => this.setState({ mode: 'view', selected: c }) })),
+      employees: employeesRaw.filter(e => s !== 'employees' || matches(e.name) || matches(e.position)).map(e => ({ ...e, onView: () => this.setState({ mode: 'view', selected: e }) })),
+      services: servicesRaw.filter(j => s !== 'service' || matches(j.id) || matches(j.type)).map(j => ({ ...j, onView: () => this.setState({ mode: 'view', selected: j }) })),
+      orders: ordersRaw.filter(o => s !== 'orders' || matches(o.supplier)).map(o => ({ ...o, onView: () => this.setState({ mode: 'view', selected: o }) })),
+      suppliers: suppliersRaw.filter(su => s !== 'suppliers' || matches(su.name)).map(su => ({ ...su, onView: () => this.setState({ mode: 'view', selected: su }) })),
+
+      payments: [
+        { amount: '₱7,850.00', discount: '₱0.00', vat: '₱942.00', method: 'Cash', type: 'Full Payment', created: 'Today, 10:22' },
+        { amount: '₱9,200.00', discount: '₱200.00', vat: '₱1,080.00', method: 'GCash', type: 'Downpayment', created: 'Today, 09:07' },
+        { amount: '₱4,300.00', discount: '₱0.00', vat: '₱516.00', method: 'Card', type: 'Full Payment', created: 'Yesterday, 16:41' },
+        { amount: '₱2,150.00', discount: '₱150.00', vat: '₱240.00', method: 'Cash', type: 'Refund', created: 'Yesterday, 14:15' },
+        { amount: '₱38,400.00', discount: '₱1,000.00', vat: '₱4,488.00', method: 'Bank Transfer', type: 'Full Payment', created: 'Jul 20, 17:32' },
+      ],
+
+    };
+  }
+}
+</script>
+</body>
+</html>

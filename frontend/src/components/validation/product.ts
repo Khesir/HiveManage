@@ -141,6 +141,18 @@ export const productOrders = z.object({
 // =================================================================
 // Actual Validation
 
+const locationStockSchema = z.object({
+	product_location_stock_id: z.number().optional(),
+	product_id: z.number().optional(),
+	location_id: z.number().optional(),
+	total_quantity: z.number().optional(),
+	sale_quantity: z.number().optional(),
+	service_quantity: z.number().optional(),
+	rent_quantity: z.number().optional(),
+	damage_quantity: z.number().optional(),
+	sold_quantity: z.number().optional(),
+});
+
 export const productSchema = z.object({
 	product_id: z.number().optional(),
 	name: z
@@ -150,6 +162,7 @@ export const productSchema = z.object({
 				'Only letters, numbers, spaces, dashes, and underscores are allowed',
 		})
 		.min(1),
+	sku: z.string().optional(),
 
 	img_url: z
 		.union([
@@ -188,6 +201,9 @@ export const productSchema = z.object({
 	product_serials: z.array(serials).optional(),
 	product_suppliers: z.array(productSupplier).optional(),
 	product_orders: z.array(productOrders).optional(),
+	// Present only when the request was scoped to a Location (issue 007 /
+	// ADR-0001) — falls back to the global *_quantity columns above when absent.
+	location_stock: locationStockSchema.optional(),
 });
 
 export type Product = z.infer<typeof productSchema>;

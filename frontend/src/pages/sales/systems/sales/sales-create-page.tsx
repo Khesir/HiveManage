@@ -11,7 +11,7 @@ const breadcrubItems = [
 
 export function CreateSalesPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout title="HiveManage Management Systems" subtitle="Create a new sale">
 			<Breadcrumbs items={breadcrubItems} />
 			<CreateSalesSection />
 		</ContentLayout>

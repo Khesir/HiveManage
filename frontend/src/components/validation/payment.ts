@@ -14,6 +14,8 @@ export const paymentSchema = z.object({
 		message: 'Invalid payment method',
 	}),
 	payment_type: z.enum(['Service', 'Sales'], {message: 'Invalid payment type'}),
+	is_refund: z.boolean().optional(),
+	related_payment_id: z.number().optional(),
 	reference_number: z.string().optional(),
 	created_at: z.string().optional(),
 	last_updated: z.string().optional(),

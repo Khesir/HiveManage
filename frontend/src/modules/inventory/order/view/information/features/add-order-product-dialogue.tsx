@@ -18,13 +18,13 @@ export function AddOrderProductDialogue() {
 	return (
 		<Dialog open={formModal} onOpenChange={setFormModal}>
 			<DialogTrigger asChild>
-				<Button className="flex items-center gap-1">
+				<Button className="flex items-center gap-1 bg-brand-accent text-paper hover:bg-brand-accent/90">
 					<Plus className="w-4 h-4" />
 					Add Product
 				</Button>
 			</DialogTrigger>
-			<DialogContent>
-				<DialogTitle>Add Product</DialogTitle>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Add Product</DialogTitle>
 				<DialogDescription></DialogDescription>
 				<AddOrderProductForm onSubmit={handleFormSubmit} />
 			</DialogContent>

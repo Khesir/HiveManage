@@ -28,6 +28,8 @@ export const service = pgTable('service', {
   service_status: service_status('service_status').notNull(),
   total_cost_price: integer('total_cost_price'),
   is_returned: boolean('is_returned').default(false),
+  device_type: varchar('device_type'),
+  issue_description: varchar('issue_description', { length: 1000 }),
   created_at: timestamp('created_at').defaultNow(),
   last_updated: timestamp('last_updated')
     .defaultNow()

@@ -88,6 +88,7 @@ export class EmployeeController {
         middlename,
         lastname,
         email,
+        location_ids,
       } = req.body;
 
       await this.employeeService.updateEmployee(
@@ -100,6 +101,7 @@ export class EmployeeController {
           email,
           position_id,
           role_id,
+          location_ids,
         },
         req.file,
       );

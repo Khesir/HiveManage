@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ProductService } from './product.service';
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js/driver';
 import { SchemaType } from '@/drizzle/schema/type';
+import { canAccessLocation } from '@/lib/locationAccess';
 
 export class ProductController {
   private productService: ProductService;
@@ -21,7 +22,19 @@ export class ProductController {
     const is_rent = req.query.is_rent === 'true';
     const is_service = req.query.is_service === 'true';
     const no_pagination = req.query.no_pagination === 'true';
+    const location_id = req.query.location_id
+      ? Number(req.query.location_id)
+      : undefined;
     try {
+      if (
+        location_id !== undefined &&
+        !(await canAccessLocation(req.auth, location_id))
+      ) {
+        res
+          .status(403)
+          .json({ message: 'Forbidden: not assigned to this location' });
+        return;
+      }
       const data = await this.productService.getAllProduct(
         sort,
         limit,
@@ -32,6 +45,7 @@ export class ProductController {
         is_rent,
         is_service,
         no_pagination,
+        location_id,
       );
 
       res.status(HttpStatus.OK.code).json({
@@ -67,6 +81,7 @@ export class ProductController {
     try {
       const {
         name,
+        sku,
         is_serialize,
         status,
         product_categories,
@@ -85,6 +100,7 @@ export class ProductController {
       await this.productService.createProduct(
         {
           name,
+          sku,
           is_serialize,
           status,
           product_categories,
@@ -120,6 +136,7 @@ export class ProductController {
       const { product_id } = req.params;
       const {
         name,
+        sku,
         is_serialize,
         status,
         product_categories,
@@ -137,6 +154,7 @@ export class ProductController {
       await this.productService.updateProduct(
         {
           name,
+          sku,
           is_serialize,
           status,
           product_categories,

@@ -116,14 +116,20 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 
 	return (
 		<>
-			<ScrollArea className="h-[calc(81vh-220px)] rounded-md border">
+			<ScrollArea className="h-[calc(81vh-220px)] rounded-lg border border-line bg-paper">
 				<Table className="relative">
 					<TableHeader>
 						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
+							<TableRow
+								key={headerGroup.id}
+								className="border-line-soft hover:bg-transparent"
+							>
 								{headerGroup.headers.map((header) => {
 									return (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className="text-ink-faint bg-sunk"
+										>
 											{header.isPlaceholder
 												? null
 												: flexRender(
@@ -143,9 +149,10 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 									key={row.id}
 									style={{cursor: 'pointer'}}
 									data-state={row.getIsSelected() && 'selected'}
+									className="border-line-soft hover:bg-sunk"
 								>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="text-ink">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext(),
@@ -158,7 +165,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center"
+									className="h-24 text-center text-ink-faint"
 								>
 									No results.
 								</TableCell>
@@ -170,13 +177,13 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 			</ScrollArea>
 			<div className="flex flex-col items-center justify-end gap-2 space-x-2 py-4 sm:flex-row">
 				<div className="flex w-full items-center justify-between">
-					<div className="flex-1 text-sm text-muted-foreground">
+					<div className="flex-1 text-sm text-ink-faint">
 						{table.getFilteredSelectedRowModel().rows.length} of{' '}
 						{table.getFilteredRowModel().rows.length} row(s) selected.
 					</div>
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
 						<div className="flex items-center space-x-2">
-							<p className="whitespace-nowrap text-sm font-medium">
+							<p className="whitespace-nowrap text-sm font-medium text-ink-soft">
 								Rows per page
 							</p>
 							<Select
@@ -202,7 +209,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 					</div>
 				</div>
 				<div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-					<div className="flex w-[100px] items-center justify-center text-sm font-medium">
+					<div className="flex w-[100px] items-center justify-center text-sm font-medium text-ink-soft">
 						Page {table.getState().pagination.pageIndex + 1} of{' '}
 						{table.getPageCount()}
 					</div>
@@ -210,7 +217,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 						<Button
 							aria-label="Go to first page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(0)}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -219,7 +226,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 						<Button
 							aria-label="Go to previous page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -228,7 +235,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 						<Button
 							aria-label="Go to next page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
 						>
@@ -237,7 +244,7 @@ export function OrderLogsTable<TData extends OrderLogs, TValue>({
 						<Button
 							aria-label="Go to last page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 							disabled={!table.getCanNextPage()}
 						>

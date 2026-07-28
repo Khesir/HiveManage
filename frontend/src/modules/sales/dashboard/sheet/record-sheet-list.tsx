@@ -18,8 +18,9 @@ import {useSelectedItemsStore} from '../_components/hooks/use-serialize-selectio
 import {toast} from 'sonner';
 interface Props {
 	product: Product;
+	children?: React.ReactNode;
 }
-export function RecordSheetList({product}: Props) {
+export function RecordSheetList({product, children}: Props) {
 	const [sheet, setSheet] = useState<boolean>();
 	const {trigger, addProduct, getSalesItemByProductId} = useSalesHook();
 
@@ -57,9 +58,14 @@ export function RecordSheetList({product}: Props) {
 	return (
 		<Sheet open={sheet} onOpenChange={setSheet}>
 			<SheetTrigger asChild>
-				<Button>
-					<Plus className="w-4 h-4" />
-				</Button>
+				{children ?? (
+					<Button
+						size="icon"
+						className="w-[26px] h-[26px] rounded-lg bg-ink text-paper hover:bg-ink/90 p-0"
+					>
+						<Plus className="w-3.5 h-3.5" />
+					</Button>
+				)}
 			</SheetTrigger>
 			<SheetContent className="max-w-none w-[900px]">
 				<ScrollArea className="h-full">

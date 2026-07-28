@@ -8,8 +8,7 @@ class ConfigManager {
 	private baseURL: string;
 	private joborder_fee: number;
 	constructor() {
-		this.baseURL = 'http://localhost:5000';
-		// this.baseURL = 'http://sadapi.khesir.com:5000/';
+		this.baseURL = import.meta.env.VITE_BASE_URL;
 		this.joborder_fee = 100;
 	}
 

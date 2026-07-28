@@ -13,11 +13,26 @@ export function ControlTabOrder() {
 	return (
 		<Tabs defaultValue="Informations">
 			<div className="flex items-center justify-between mb-5">
-				<TabsList>
-					<TabsTrigger value="Informations">Informations</TabsTrigger>
+				<TabsList className="bg-sunk border border-line-soft">
+					<TabsTrigger
+						value="Informations"
+						className="data-[state=active]:bg-paper data-[state=active]:text-ink text-ink-soft"
+					>
+						Informations
+					</TabsTrigger>
 					{/* <TabsTrigger value="Analytics">Analytics</TabsTrigger> */}
-					<TabsTrigger value="Settings">Settings</TabsTrigger>
-					<TabsTrigger value="Logs">Logs</TabsTrigger>
+					<TabsTrigger
+						value="Settings"
+						className="data-[state=active]:bg-paper data-[state=active]:text-ink text-ink-soft"
+					>
+						Settings
+					</TabsTrigger>
+					<TabsTrigger
+						value="Logs"
+						className="data-[state=active]:bg-paper data-[state=active]:text-ink text-ink-soft"
+					>
+						Logs
+					</TabsTrigger>
 				</TabsList>
 				{/* Possibly add a marquee here for announcements or something */}
 				<div className="flex justify-end gap-3 md:gap-0">

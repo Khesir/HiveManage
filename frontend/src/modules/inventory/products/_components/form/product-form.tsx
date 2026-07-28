@@ -83,6 +83,7 @@ export function CreateProductForm() {
 
 	const defaultProductFormValues: Product = {
 		name: '',
+		sku: '',
 		img_url: undefined,
 		is_serialize: false,
 		status: 'Unavailable',
@@ -108,6 +109,7 @@ export function CreateProductForm() {
 			}
 			const newData = {
 				name: data.name.toString(),
+				sku: data.sku,
 				img_url: data.img_url,
 				is_serialize: data.is_serialize,
 				status: data.status,
@@ -254,6 +256,24 @@ export function CreateProductForm() {
 											<FormDescription>
 												Brand - Product - Specifc Specs
 											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+								<FormField
+									control={form.control}
+									name="sku"
+									render={({field}) => (
+										<FormItem>
+											<FormLabel>Barcode / SKU</FormLabel>
+											<FormControl>
+												<Input
+													disabled={loading}
+													placeholder="Scan or type barcode / SKU"
+													{...field}
+													value={field.value ?? ''}
+												/>
+											</FormControl>
 											<FormMessage />
 										</FormItem>
 									)}

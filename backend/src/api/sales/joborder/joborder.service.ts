@@ -17,9 +17,10 @@ import { employeeLog } from '@/drizzle/schema/records/schema/employeeLog';
 import { joborder } from '@/drizzle/schema/services/schema/service/joborder.schema';
 import { joborderLog } from '@/drizzle/schema/records/schema/joborderLog';
 import { payment } from '@/drizzle/schema/payment';
-import { service } from '@/drizzle/schema/services';
+import { assignedEmployees, service } from '@/drizzle/schema/services';
 import { serviceItem } from '@/drizzle/schema/services/schema/service/serviceItems';
 import { product, serializeProduct } from '@/drizzle/schema/ims';
+import { employee } from '@/drizzle/schema/ems';
 
 export class JoborderService {
   private db: PostgresJsDatabase<SchemaType>;
@@ -70,6 +71,7 @@ export class JoborderService {
     offset: number,
     status: string | undefined,
     range: string | undefined,
+    assignee_id: string | undefined,
   ) {
     const conditions = [isNull(joborder.deleted_at)];
     if (status) {
@@ -103,6 +105,14 @@ export class JoborderService {
       conditions.push(gte(joborder.turned_over_at, date));
       conditions.push(lte(joborder.turned_over_at, now));
     }
+
+    if (assignee_id) {
+      const assignedJoborderIds = await this.getJoborderIDsByAssigneeID(
+        Number(assignee_id),
+      );
+      conditions.push(inArray(joborder.joborder_id, assignedJoborderIds));
+    }
+
     const totalCountQuery = await this.db
       .select({
         count: sql<number>`COUNT(*)`,
@@ -130,10 +140,14 @@ export class JoborderService {
     const joborderIds = result.map((s) => s.joborder.joborder_id);
     const joborderServiceByJoborderID =
       await this.getJoborderServiceByJoborderID(joborderIds);
+    const assignedEmployeesByJoborderID =
+      await this.getAssignedEmployeesByJoborderIDs(joborderIds);
     const joborderWithDetails = result.map((row) => ({
       ...row.joborder,
       customer: row.customer,
       services: joborderServiceByJoborderID.get(row.joborder.joborder_id),
+      assignedEmployees:
+        assignedEmployeesByJoborderID.get(row.joborder.joborder_id) ?? [],
       payment: row.payment,
     }));
 
@@ -292,6 +306,69 @@ export class JoborderService {
   //   });
   //   return assignedEmployeesByJoborderID;
   // }
+  private async getJoborderIDsByAssigneeID(
+    employee_id: number,
+  ): Promise<number[]> {
+    const result = await this.db
+      .select({ joborder_id: service.joborder_id })
+      .from(assignedEmployees)
+      .innerJoin(service, eq(service.service_id, assignedEmployees.service_id))
+      .where(
+        and(
+          eq(assignedEmployees.employee_id, employee_id),
+          isNull(assignedEmployees.deleted_at),
+        ),
+      );
+
+    return result
+      .map((row) => row.joborder_id)
+      .filter((id): id is number => id !== null);
+  }
+
+  private async getAssignedEmployeesByJoborderIDs(
+    joborderIds: number[],
+  ): Promise<Map<number, unknown[]>> {
+    const assignedEmployeesByJoborderID = new Map<number, unknown[]>();
+    if (joborderIds.length === 0) {
+      return assignedEmployeesByJoborderID;
+    }
+
+    const result = await this.db
+      .select()
+      .from(assignedEmployees)
+      .innerJoin(service, eq(service.service_id, assignedEmployees.service_id))
+      .innerJoin(
+        employee,
+        eq(employee.employee_id, assignedEmployees.employee_id),
+      )
+      .where(
+        and(
+          inArray(service.joborder_id, joborderIds),
+          isNull(assignedEmployees.deleted_at),
+        ),
+      );
+
+    const seenPerJoborder = new Map<number, Set<number>>();
+    result.forEach((record) => {
+      const joborderId = record.service.joborder_id;
+      if (!joborderId) return;
+
+      const seen = seenPerJoborder.get(joborderId) ?? new Set<number>();
+      seenPerJoborder.set(joborderId, seen);
+      if (seen.has(record.employee.employee_id)) return;
+      seen.add(record.employee.employee_id);
+
+      if (!assignedEmployeesByJoborderID.has(joborderId)) {
+        assignedEmployeesByJoborderID.set(joborderId, []);
+      }
+      assignedEmployeesByJoborderID.get(joborderId)!.push({
+        is_leader: record.assigned_employees.is_leader,
+        employee: record.employee,
+      });
+    });
+    return assignedEmployeesByJoborderID;
+  }
+
   private async getJoborderServiceByJoborderID(
     joborderIds: number[],
   ): Promise<Map<number, unknown[]>> {

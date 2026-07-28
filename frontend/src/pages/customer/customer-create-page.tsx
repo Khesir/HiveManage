@@ -13,7 +13,7 @@ const breadcrubItems = [
 
 export default function CustomerCreatePage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout title="HiveManage Management Systems" subtitle="Add a new customer">
 			<Breadcrumbs items={breadcrubItems} />
 			<CreateCustomerSection />
 		</ContentLayout>

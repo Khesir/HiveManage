@@ -16,17 +16,24 @@ export function ModeToggle() {
 			<Tooltip delayDuration={100}>
 				<TooltipTrigger asChild>
 					<Button
-						className="rounded-full w-8 h-8 bg-background mr-2"
 						variant="outline"
 						size="icon"
+						aria-label="Switch theme"
+						className="h-[38px] w-[38px] shrink-0 rounded-[10px] border-line bg-paper"
 						onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
 					>
-						<SunIcon className="w-[1.2rem] h-[1.2rem] rotate-90 scale-0 transition-transform ease-in-out duration-500 dark:rotate-0 dark:scale-100" />
-						<MoonIcon className="absolute w-[1.2rem] h-[1.2rem] rotate-0 scale-1000 transition-transform ease-in-out duration-500 dark:-rotate-90 dark:scale-0" />
-						<span className="sr-only">Switch Theme</span>
+						<SunIcon
+							className="h-[17px] w-[17px] rotate-0 scale-100 text-ink-soft transition-transform duration-300 dark:-rotate-90 dark:scale-0"
+							strokeWidth={1.8}
+						/>
+						<MoonIcon
+							className="absolute h-[17px] w-[17px] rotate-90 scale-0 text-ink-soft transition-transform duration-300 dark:rotate-0 dark:scale-100"
+							strokeWidth={1.8}
+						/>
+						<span className="sr-only">Switch theme</span>
 					</Button>
 				</TooltipTrigger>
-				<TooltipContent side="bottom">Switch Theme</TooltipContent>
+				<TooltipContent side="bottom">Switch theme</TooltipContent>
 			</Tooltip>
 		</TooltipProvider>
 	);

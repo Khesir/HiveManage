@@ -5,8 +5,6 @@ import {useParams} from 'react-router-dom';
 import {Sales} from '@/components/validation/sales';
 import {toast} from 'sonner';
 import {SalesTableList} from './sales-item-table';
-import {Heading} from '@/components/ui/heading';
-import {Separator} from '@/components/ui/separator';
 
 export function SalesTab() {
 	const [sales, setSales] = useState<Sales | null>(null);
@@ -32,19 +30,26 @@ export function SalesTab() {
 		fetchProducts();
 	}, [id]);
 	return (
-		<div className="flex flex-col sm:gap-4">
-			<div className="pt-4 px-4 sm:px-6 space-y-2">
-				<Heading
-					title={'Sales Details'}
-					description={'Overall data for sales and sold items'}
-				/>
-				<Separator />
-			</div>
-			<div className="grid flex-1 items-start gap-4 pt-0 p-4 sm:px-6 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
-				<div className="flex flex-col gap-4">
-					{sales ? <SalesInfoCard data={sales} /> : <div>skeleton</div>}
+		<div className="flex max-w-none w-full flex-col gap-[18px]">
+			<div>
+				<div className="text-[20px] font-extrabold tracking-tight text-ink">
+					Sales Details
 				</div>
-				<div className="grid items-start auto-rows-max gap-4 gap md:gap-6 lg:col-span-2">
+				<div className="mt-0.5 text-[13px] font-medium text-ink-faint">
+					Overall data for sales and sold items
+				</div>
+			</div>
+			<div className="grid flex-1 items-start gap-[18px] lg:grid-cols-3">
+				<div className="flex flex-col gap-4">
+					{sales ? (
+						<SalesInfoCard data={sales} />
+					) : (
+						<div className="rounded-2xl border border-line bg-paper p-6 text-[13px] font-semibold text-ink-faint">
+							Loading…
+						</div>
+					)}
+				</div>
+				<div className="grid items-start auto-rows-max gap-[18px] lg:col-span-2">
 					<SalesTableList salesItems={sales?.salesItems ?? []} />
 				</div>
 			</div>

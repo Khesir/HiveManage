@@ -25,14 +25,14 @@ export function LogSheet({orderProduct}: Props) {
 	return (
 		<Sheet open={sheet} onOpenChange={setSheet}>
 			<SheetTrigger asChild>
-				<Button>
+				<Button className="bg-brand-accent text-paper hover:bg-brand-accent/90">
 					<List className="w-4 h-4" />
 				</Button>
 			</SheetTrigger>
-			<SheetContent className="max-w-none w-[900px]">
+			<SheetContent className="max-w-none w-[900px] border-line bg-paper">
 				<SheetHeader className="pb-5">
 					<div className="flex gap-5">
-						<div className="relative max-h-[300px] overflow-hidden border rounded-md w-[300px] flex">
+						<div className="relative max-h-[300px] overflow-hidden border border-line rounded-md w-[300px] flex">
 							<img
 								src={
 									typeof orderProduct?.product?.img_url === 'string'
@@ -44,29 +44,33 @@ export function LogSheet({orderProduct}: Props) {
 							/>
 						</div>
 						<div className="grid grid-cols-2 gap-5 w-full">
-							<div className="col-span-2 text-2xl flex-col">
+							<div className="col-span-2 text-2xl flex-col text-ink">
 								<div>{orderProduct?.product?.name ?? 'N/A'}</div>
-								{orderProduct && <Badge>{orderProduct.status}</Badge>}
+								{orderProduct && (
+									<Badge className="bg-sunk text-ink-soft border-transparent">
+										{orderProduct.status}
+									</Badge>
+								)}
 							</div>
-							<Card className="flex flex-col justify-between p-2">
+							<Card className="flex flex-col justify-between p-2 border-line bg-sunk text-ink">
 								<div>Total Quantity</div>
 								<div className="pb-3">
 									{orderProduct?.total_quantity ?? 'N/A'}
 								</div>
 							</Card>
-							<Card className="flex flex-col p-2">
+							<Card className="flex flex-col p-2 border-line bg-sunk text-ink">
 								<div>Ordered Quantity</div>
 								<div className="pb-3">
 									{orderProduct?.ordered_quantity ?? 'N/A'}
 								</div>
 							</Card>
-							<Card className="flex flex-col justify-between p-2">
+							<Card className="flex flex-col justify-between p-2 border-line bg-sunk text-ink">
 								<div>Delivered Quantity</div>
 								<div className="pb-3">
 									{orderProduct?.delivered_quantity ?? 'N/A'}
 								</div>
 							</Card>
-							<Card className="flex flex-col justify-between p-2">
+							<Card className="flex flex-col justify-between p-2 border-line bg-sunk text-ink">
 								<div>Resolved Quantity</div>
 								<div className="pb-3">
 									{orderProduct?.resolved_quantity ?? 'N/A'}

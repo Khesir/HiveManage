@@ -5,13 +5,12 @@ import SalesPosSection from '@/modules/sales/_sections/sales/sales-pos-section';
 
 const breadcrubItems = [
 	{title: 'Dashboard', link: '/sales/dashboard'},
-	{title: 'Systems', link: '/sales/overview'},
-	{title: 'POS', link: '/sales/overview'},
+	{title: 'POS', link: '/sales/pos'},
 ];
 
 export default function SalesPosPage() {
 	return (
-		<ContentLayout title="PC BEE Management Systems">
+		<ContentLayout title="HiveManage Management Systems" subtitle="Point of sale checkout">
 			<Breadcrumbs items={breadcrubItems} />
 			<SalesPosSection />
 		</ContentLayout>

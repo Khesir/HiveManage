@@ -1,8 +1,8 @@
 import express from 'express';
-import dotenv from 'dotenv';
 import cors from 'cors';
 
 import log from '../lib/logger';
+import { UPLOAD_DIR, UPLOAD_URL_PATH } from '../lib/storage.service';
 
 import MessageResponse from './interfaces/MessageResponse';
 
@@ -11,11 +11,11 @@ import authRoute from './auth/auth.route';
 import baseRoute from './api';
 import * as middlewares from './middlewares';
 
-dotenv.config();
 const app = express();
 
 app.use(cors({ origin: '*' }));
 app.use(express.json());
+app.use(UPLOAD_URL_PATH, express.static(UPLOAD_DIR));
 
 app.use('/auth', authRoute);
 

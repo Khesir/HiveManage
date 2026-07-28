@@ -17,7 +17,7 @@ export function UserProfile() {
 					<UserInfo />
 				</PopoverTrigger>
 				<PopoverContent
-					className="bg-slate-900 border-none w-[200px] text-white"
+					className="bg-ink border-none w-[200px] text-paper"
 					alignOffset={30}
 				>
 					<Button onClick={logout}>Logout</Button>

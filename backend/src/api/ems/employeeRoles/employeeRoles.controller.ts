@@ -89,6 +89,7 @@ export class EmployeeRolesController {
         employment_information_employee_type,
         employment_information_employee_status,
         employee_role_role_id,
+        location_ids,
       } = req.body;
       await this.employeeaccountService.createEmployeeAccount(
         {
@@ -107,6 +108,7 @@ export class EmployeeRolesController {
           employment_information_employee_type,
           employment_information_employee_status,
           employee_role_role_id,
+          location_ids,
         },
         req.file,
       );
@@ -127,41 +129,14 @@ export class EmployeeRolesController {
   async updateEmployeeAccount(req: Request, res: Response, next: NextFunction) {
     try {
       const { employee_role_id } = req.params;
-      const {
-        employee_position_id,
-        employee_firstname,
-        employee_middlename,
-        employee_lastname,
-        employee_email,
-        personal_information_birthday,
-        personal_information_sex,
-        personal_information_phone,
-        personal_information_address_line,
-        personal_information_postal_code,
-        employment_information_department_id,
-        employment_information_designation_id,
-        employment_information_employee_type,
-        employment_information_employee_status,
-        employee_role_role_id,
-      } = req.body;
+      const { employee_email, employee_role_role_id, force_password_reset } =
+        req.body;
 
       await this.employeeaccountService.updateEmployeeAccount(
         {
-          employee_position_id,
-          employee_firstname,
-          employee_middlename,
-          employee_lastname,
           employee_email,
-          personal_information_birthday,
-          personal_information_sex,
-          personal_information_phone,
-          personal_information_address_line,
-          personal_information_postal_code,
-          employment_information_department_id,
-          employment_information_designation_id,
-          employment_information_employee_type,
-          employment_information_employee_status,
           employee_role_role_id,
+          force_password_reset,
         },
         employee_role_id,
       );

@@ -18,15 +18,16 @@ export function LogsTabOrder() {
 
 	useEffect(() => {
 		const fetchData = async () => {
+			const orderIdParam = id ? `order_id=${id}&` : '';
 			const newProductData = await request<PaginationResponse<OrderLogs>>(
 				'GET',
-				`/api/v1/logs/orderlogs?order_id=${id}&limit=${pageLimit}&offest=${offset}`,
+				`/api/v1/ims/orderlogs?${orderIdParam}limit=${pageLimit}&offset=${offset}`,
 			);
 			setOrderLogs(newProductData.data);
 			setPageCount(Math.ceil(newProductData.total_data / pageLimit));
 		};
 		fetchData();
-	}, [offset, pageLimit]);
+	}, [id, offset, pageLimit]);
 	return (
 		<OrderLogsTable columns={columns} data={OrderLogs} pageCount={pageCount} />
 	);

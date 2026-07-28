@@ -18,7 +18,23 @@ services:
         - "traefik.http.routers.traefik-dashboard.rule=Host(`sadapi.khesir.com`)"  # Route Traefik dashboard to `/traefik`
         - "traefik.http.services.traefik-dashboard.loadbalancer.server.port=8080"  # Forward to internal port 8080 (Traefik dashboard)
       volumes:
-        - /var/run/docker.sock:/var/run/docker.sock   
+        - /var/run/docker.sock:/var/run/docker.sock
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sad-app
+
   backend:
     container_name: backend
     build: ./
@@ -26,13 +42,17 @@ services:
       - "5000:5000"
     networks:
       - sad-app
+    depends_on:
+      - postgres
     environment:
       DATABASE_URL: ${DATABASE_URL}
-      SUPABASE_URL: ${SUPABASE_URL}
-      SUPABASE_KEY: ${SUPABASE_KEY}
-      PROFILE_BUCKET: ${PROFILE_BUCKET}
+      JWT_SECRET: ${JWT_SECRET}
+      SERVER_PUBLIC_URL: ${SERVER_PUBLIC_URL}
+      UPLOAD_DIR: /app/uploads
       SERVER_PORT: ${SERVER_PORT}
       NODE_ENV: ${NODE_ENV}
+    volumes:
+      - uploads:/app/uploads
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.backend.rule=Host(`sadapi.khesir.com`) && PathPrefix(`/api`)"  # Route backend traffic to `/api`
@@ -42,7 +62,7 @@ networks:
   sad-app:
     external: true
     name: sad-app
-  supabase_network:
-    external: true
-    name: supabase_network_Backend-Enterprise-Management-System
-      
+
+volumes:
+  postgres_data:
+  uploads:

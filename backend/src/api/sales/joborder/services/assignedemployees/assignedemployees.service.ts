@@ -4,16 +4,27 @@ import { CreateAssignedEmployees } from './assignedemployees.model';
 import { employee } from '@/drizzle/schema/ems';
 import { assignedEmployees, service } from '@/drizzle/schema/services';
 import { SchemaType } from '@/drizzle/schema/type';
+import { NotificationService } from '@/src/api/notifications/notification/notification.service';
+import { NOTIFICATION_TYPE } from '@/src/api/notifications/notification/notification.constants';
 
 export class AssignedEmployeeService {
   private db: PostgresJsDatabase<SchemaType>;
+  private notificationService: NotificationService;
 
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
+    this.notificationService = new NotificationService(db);
   }
 
   async createAssignedEmployees(data: CreateAssignedEmployees) {
     await this.db.insert(assignedEmployees).values(data);
+
+    await this.notificationService.createNotification(
+      'New job assignment',
+      'You have been assigned to a job.',
+      NOTIFICATION_TYPE.JOB_ASSIGNMENT,
+      [data.employee_id],
+    );
   }
 
   async getAllAssignedEmployee(

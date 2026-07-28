@@ -16,6 +16,7 @@ export default function CustomerList({searchParams}: paramsProps) {
 	const pageLimit = Number(searchParams.get('limit')) || 10;
 	const status = searchParams.get('status') || null;
 	const sort = searchParams.get('sort') || null;
+	const fullname = searchParams.get('fullname') || undefined;
 	const offset = (page - 1) * pageLimit;
 
 	useEffect(() => {
@@ -24,14 +25,15 @@ export default function CustomerList({searchParams}: paramsProps) {
 				'GET',
 				`/api/v1/cms/customer?limit=${pageLimit}&offset=${offset}` +
 					(status ? `&status=${status}` : '') +
-					(sort ? `&sort=${sort}` : ''),
+					(sort ? `&sort=${sort}` : '') +
+					(fullname ? `&fullname=${fullname}` : ''),
 			);
 			setCustomer(res.data);
 			setPageCount(Math.ceil(res.total_data / pageLimit));
 		};
 
 		fetchEmployees();
-	}, [offset, pageLimit, sort, status]);
+	}, [offset, pageLimit, sort, status, fullname]);
 
 	return (
 		<CustomerTable

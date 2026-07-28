@@ -1,54 +1,33 @@
-import {Banknote, BoxIcon, Coins, Scroll} from 'lucide-react';
-import {DashboardCard} from '../dashboard/dashboard-card';
-import {LogsTabOrder} from '@/modules/inventory/order/view/logsRecord/logs-tab';
-import {LogsTabProduct} from '@/modules/inventory/products/view/logsRecord/logs-tab';
+import {DashboardStats} from '../dashboard/dashboard-stats';
+import {OrderActivityFeed} from '../dashboard/order-activity-feed';
+import {ProductActivityFeed} from '../dashboard/product-activity-feed';
+import {LowStockBanner} from '@/modules/inventory/products/low-stock-banner';
+import {useEmployeeRoleDetailsStore} from '@/modules/authentication/hooks/use-sign-in-userdata';
 
-export default function DasboardSection() {
-	const dashboardData = [
-		{
-			title: 'Services',
-			icon: Scroll,
-			duration: 'Today',
-			count: '1 pending',
-		},
-		{
-			title: 'Sales',
-			icon: Banknote,
-			duration: 'Today',
-			count: '1 completed',
-		},
-		{
-			title: 'Orders',
-			icon: BoxIcon,
-			duration: 'Today',
-			count: '1 incoming',
-		},
-		{
-			title: 'Revenue',
-			icon: Coins,
-			duration: 'Today',
-			count: '10000',
-		},
-	];
-	// Get first 10 page logging service and sales
-	// Get user logging
+const PRODUCTS_LIST_PATH = '/admin/system/inventory/products';
+
+// Low-stock banner and the Order/Product Activity feeds all read from
+// Admin-only backend endpoints (/ims/product, /ims/orderlogs,
+// /logs/productlogs — see backend/src/api/ims/inventory.route.ts and
+// records/logs.route.ts). Tech shares this same page (see App.tsx) but only
+// has backend access to /sms/joborder, so it only sees the Services stat
+// card; DashboardStats itself already gates which cards it fetches per role.
+export default function DashboardSection() {
+	const {user} = useEmployeeRoleDetailsStore();
+	const isAdmin = user?.role.name === 'Admin';
+
 	return (
-		<div className="flex flex-col sm:gap-4">
-			<div className="grid items-start auto-rows-max gap-4 gap md:gap-6 lg:col-span-2">
-				<div className="grid grid-cols-4 gap-4 w-full h-[25vh]">
-					{dashboardData.map((d, index) => (
-						<DashboardCard key={index} {...d} />
-					))}
+		<div className="flex flex-col gap-[22px]">
+			{isAdmin && (
+				<LowStockBanner linkTo={`${PRODUCTS_LIST_PATH}?low_stock=true`} />
+			)}
+			<DashboardStats />
+			{isAdmin && (
+				<div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
+					<OrderActivityFeed />
+					<ProductActivityFeed />
 				</div>
-				<div className="flex gap-4 justify-between">
-					<div className="flex-[50%]">
-						<LogsTabOrder />
-					</div>
-					<div className="flex-[50%]">
-						<LogsTabProduct />
-					</div>
-				</div>
-			</div>
+			)}
 		</div>
 	);
 }

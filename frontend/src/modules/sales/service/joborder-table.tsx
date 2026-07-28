@@ -145,109 +145,137 @@ export function JoborderTable<TData extends Joborder, TValue>({
 	};
 
 	return (
-		<div className="space-y-2">
-			<div className="flex justify-between items-center">
-				<div className="flex gap-10 items-center">
-					<h1 className="text-2xl font-bold tracking-tight">Joborders</h1>
-					<div className="flex gap-1">
-						<DropdownMenu>
-							<DropdownMenuTrigger>
-								<Button variant={'outline'}>
-									Sort:{' '}
-									<div className="flex items-center">
-										<Separator orientation="vertical" className="mx-2 h-4" />
-										<Badge
-											variant={'secondary'}
-											className="rounded-sm px-1 font-normal"
-										>
-											{sortOrder === 'asc' ? 'Asc' : 'Desc'}
-										</Badge>
-									</div>
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent className="flex flex-col">
-								<Button
-									variant={sortOrder === 'asc' ? 'default' : 'ghost'}
-									onClick={() => handleSortOrderChange('asc')}
-								>
-									Ascending
-								</Button>
-								<Button
-									variant={sortOrder === 'desc' ? 'default' : 'ghost'}
-									onClick={() => handleSortOrderChange('desc')}
-								>
-									Descending
-								</Button>
-							</DropdownMenuContent>
-						</DropdownMenu>
+		<div className="flex flex-col gap-[18px]">
+			<div className="flex items-center justify-between">
+				<div>
+					<div className="text-xl font-extrabold tracking-tight text-ink">
+						Service
+					</div>
+					<div className="mt-0.5 text-[13px] font-medium text-ink-faint">
+						Job orders and repair ticket tracking
 					</div>
 				</div>
-				<div className="flex gap-3">
+				<div className="flex items-center gap-3">
+					<DropdownMenu>
+						<DropdownMenuTrigger>
+							<Button
+								variant={'outline'}
+								className="border-line text-ink hover:bg-sunk"
+							>
+								Sort:{' '}
+								<div className="flex items-center">
+									<Separator
+										orientation="vertical"
+										className="mx-2 h-4 bg-line"
+									/>
+									<Badge className="rounded-sm px-1 font-normal bg-sunk text-ink-soft border-transparent">
+										{sortOrder === 'asc' ? 'Asc' : 'Desc'}
+									</Badge>
+								</div>
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent className="flex flex-col border-line bg-paper">
+							<Button
+								variant={sortOrder === 'asc' ? 'default' : 'ghost'}
+								className={
+									sortOrder === 'asc'
+										? 'bg-brand-accent text-paper hover:bg-brand-accent/90'
+										: 'text-ink-soft hover:bg-sunk'
+								}
+								onClick={() => handleSortOrderChange('asc')}
+							>
+								Ascending
+							</Button>
+							<Button
+								variant={sortOrder === 'desc' ? 'default' : 'ghost'}
+								className={
+									sortOrder === 'desc'
+										? 'bg-brand-accent text-paper hover:bg-brand-accent/90'
+										: 'text-ink-soft hover:bg-sunk'
+								}
+								onClick={() => handleSortOrderChange('desc')}
+							>
+								Descending
+							</Button>
+						</DropdownMenuContent>
+					</DropdownMenu>
 					<ServiceChartsDialog />
 					<JoborderCreateDialog />
 				</div>
 			</div>
-			<ScrollArea className="h-[calc(90vh-220px)] rounded-md border">
-				<Table className="relative">
-					<TableHeader>
-						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
-								{headerGroup.headers.map((header) => {
-									return (
-										<TableHead key={header.id}>
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext(),
-													)}
-										</TableHead>
-									);
-								})}
-							</TableRow>
-						))}
-					</TableHeader>
-					<TableBody>
-						{table.getRowModel().rows?.length ? (
-							table.getRowModel().rows.map((row) => (
+			<div className="overflow-hidden rounded-2xl border border-line bg-paper">
+				<ScrollArea className="h-[calc(90vh-220px)]">
+					<Table className="relative">
+						<TableHeader>
+							{table.getHeaderGroups().map((headerGroup) => (
 								<TableRow
-									key={row.id}
-									style={{cursor: 'pointer'}}
-									data-state={row.getIsSelected() && 'selected'}
+									key={headerGroup.id}
+									className="border-line hover:bg-transparent"
 								>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</TableCell>
-									))}
+									{headerGroup.headers.map((header) => {
+										return (
+											<TableHead
+												key={header.id}
+												className="bg-sunk px-5 py-3 text-[11px] font-extrabold uppercase tracking-wide text-ink-faint"
+											>
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext(),
+														)}
+											</TableHead>
+										);
+									})}
 								</TableRow>
-							))
-						) : (
-							<TableRow>
-								<TableCell
-									colSpan={columns.length}
-									className="h-24 text-center"
-								>
-									No results.
-								</TableCell>
-							</TableRow>
-						)}
-					</TableBody>
-				</Table>
-				<ScrollBar orientation="horizontal" />
-			</ScrollArea>
+							))}
+						</TableHeader>
+						<TableBody>
+							{table.getRowModel().rows?.length ? (
+								table.getRowModel().rows.map((row) => (
+									<TableRow
+										key={row.id}
+										style={{cursor: 'pointer'}}
+										onClick={() =>
+											navigate(`${row.original.joborder_id}`)
+										}
+										data-state={row.getIsSelected() && 'selected'}
+										className="border-line-soft hover:bg-sunk"
+									>
+										{row.getVisibleCells().map((cell) => (
+											<TableCell key={cell.id} className="px-5 py-3.5 text-ink">
+												{flexRender(
+													cell.column.columnDef.cell,
+													cell.getContext(),
+												)}
+											</TableCell>
+										))}
+									</TableRow>
+								))
+							) : (
+								<TableRow>
+									<TableCell
+										colSpan={columns.length}
+										className="h-24 text-center text-ink-faint"
+									>
+										No results.
+									</TableCell>
+								</TableRow>
+							)}
+						</TableBody>
+					</Table>
+					<ScrollBar orientation="horizontal" />
+				</ScrollArea>
+			</div>
 			<div className="flex flex-col items-center justify-end gap-2 space-x-2 py-4 sm:flex-row">
 				<div className="flex w-full items-center justify-between">
-					<div className="flex-1 text-sm text-muted-foreground">
+					<div className="flex-1 text-sm text-ink-faint">
 						{table.getFilteredSelectedRowModel().rows.length} of{' '}
 						{table.getFilteredRowModel().rows.length} row(s) selected.
 					</div>
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
 						<div className="flex items-center space-x-2">
-							<p className="whitespace-nowrap text-sm font-medium">
+							<p className="whitespace-nowrap text-sm font-medium text-ink-soft">
 								Rows per page
 							</p>
 							<Select
@@ -273,7 +301,7 @@ export function JoborderTable<TData extends Joborder, TValue>({
 					</div>
 				</div>
 				<div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-					<div className="flex w-[100px] items-center justify-center text-sm font-medium">
+					<div className="flex w-[100px] items-center justify-center text-sm font-medium text-ink-soft">
 						Page {table.getState().pagination.pageIndex + 1} of{' '}
 						{table.getPageCount()}
 					</div>
@@ -281,7 +309,7 @@ export function JoborderTable<TData extends Joborder, TValue>({
 						<Button
 							aria-label="Go to first page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(0)}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -290,7 +318,7 @@ export function JoborderTable<TData extends Joborder, TValue>({
 						<Button
 							aria-label="Go to previous page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -299,7 +327,7 @@ export function JoborderTable<TData extends Joborder, TValue>({
 						<Button
 							aria-label="Go to next page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
 						>
@@ -308,7 +336,7 @@ export function JoborderTable<TData extends Joborder, TValue>({
 						<Button
 							aria-label="Go to last page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 							disabled={!table.getCanNextPage()}
 						>

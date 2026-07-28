@@ -1,79 +1,62 @@
 import useCustomerFormStore from '@/modules/customer/_components/hooks/use-customer-form';
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
 
-import {Separator} from '@/components/ui/separator';
-
 export function CreateCustomerOverview() {
 	const {data} = useCustomerFormStore();
 
 	if (!data) {
 		return (
-			<Card className="overflow-hidden" x-chunk="dashboard-05-chunk-4">
-				<CardHeader className="flex flex-row items-start bg-muted/50">
+			<Card
+				className="overflow-hidden border-line"
+				x-chunk="dashboard-05-chunk-4"
+			>
+				<CardHeader className="flex flex-row items-start bg-sunk text-ink">
 					Not Found
 				</CardHeader>
 			</Card>
 		);
 	}
 	return (
-		<Card className="overflow-hidden" x-chunk="dashboard-05-chunk-4">
-			<CardHeader className="flex flex-row items-start bg-muted/50">
+		<Card
+			className="overflow-hidden border-line"
+			x-chunk="dashboard-05-chunk-4"
+		>
+			<CardHeader className="flex flex-row items-start bg-sunk">
 				<div className="grid gap-0.5">
-					<CardTitle className="group flex items-center gap-2 text-lg">
+					<CardTitle className="group flex items-center gap-2 text-lg text-ink">
 						{`${data.lastname}, ${data.firstname} ${data.middlename}`}
 					</CardTitle>
 				</div>
 			</CardHeader>
 			<CardContent className="p-6 text-sm">
 				<div className="grid gap-3">
-					<div className="font-semibold">Information</div>
+					<div className="font-semibold text-ink">Information</div>
 					<ul className="grid gap-3">
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Standing</span>
-							<span>{data.standing}</span>
+							<span className="text-ink-soft">Standing</span>
+							<span className="text-ink">{data.standing}</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Email</span>
-							<span>{data.email}</span>
+							<span className="text-ink-soft">Email</span>
+							<span className="text-ink">{data.email}</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Address line</span>
-							<span>{data.addressline}</span>
+							<span className="text-ink-soft">Address line</span>
+							<span className="text-ink">{data.addressline}</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Address line 2</span>
-							<span>{data.barangay}</span>
+							<span className="text-ink-soft">Address line 2</span>
+							<span className="text-ink">{data.barangay}</span>
 						</li>
 						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Socials</span>
-							<span>In progress</span>
-						</li>
-					</ul>
-				</div>
-				<Separator className="my-4" />
-				<div>
-					<ul className="grid gap-3">
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">
-								Processed Transactions
+							<span className="text-ink-soft">Socials</span>
+							<span className="text-ink">
+								{data.socials && data.socials.length > 0
+									? data.socials
+											.map((social) => `${social.type}: ${social.link}`)
+											.join(', ')
+									: '—'}
 							</span>
-							<span>10</span>
-						</li>
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Has Service</span>
-							<span>Service data...</span>
-						</li>
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Reservation</span>
-							<span>Reservation data...</span>
-						</li>
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Borrowed Item</span>
-							<span>Borrow data...</span>
-						</li>
-						<li className="flex items-center justify-between">
-							<span className="text-muted-foreground">Active Payments</span>
-							<span>1</span>
 						</li>
 					</ul>
 				</div>

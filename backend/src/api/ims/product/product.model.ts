@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const CreateProduct = z.object({
   name: z.string(),
+  sku: z.string().optional(),
   is_serialize: z.boolean(),
   status: z.enum(['Unavailable', 'Available']),
   product_categories: z
@@ -33,6 +34,7 @@ export const CreateProduct = z.object({
 
 export const UpdateProduct = z.object({
   name: z.string().optional(),
+  sku: z.string().optional(),
   is_serialize: z.boolean().optional(),
   status: z.enum(['Unavailable', 'Available']).optional(),
   product_categories: z

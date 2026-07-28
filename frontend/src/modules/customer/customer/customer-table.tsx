@@ -8,12 +8,7 @@ import {
 	Row,
 	useReactTable,
 } from '@tanstack/react-table'; // Adjust the import path based on your project setup
-import {
-	Link,
-	useLocation,
-	useNavigate,
-	useSearchParams,
-} from 'react-router-dom';
+import {useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {Input} from '@/components/ui/input';
 import {ScrollArea, ScrollBar} from '@/components/ui/scroll-area';
 import {
@@ -31,10 +26,10 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
-import {Button, buttonVariants} from '@/components/ui/button';
-import {ChevronLeftIcon, ChevronRightIcon, Plus} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {ChevronLeftIcon, ChevronRightIcon} from 'lucide-react';
+import useHeaderSearch from '@/components/appLayout/hooks/use-header-search';
 import {DoubleArrowLeftIcon, DoubleArrowRightIcon} from '@radix-ui/react-icons';
-import {cn} from '@/lib/util/utils';
 import useCustomerFormStore from '@/modules/customer/_components/hooks/use-customer-form';
 import {Customer} from '@/components/validation/customer';
 
@@ -120,49 +115,20 @@ export function CustomerTable<TData extends Customer, TValue>({
 
 	const searchValue = table.getColumn(searchKey)?.getFilterValue() as string;
 
-	// Debounced search value to avoid triggering requests too frequently
-	// const [debouncedSearchValue, setDebouncedSearchValue] = useState(searchValue);
-	// console.log(debouncedSearchValue);
-	// useEffect(() => {
-	// 	const handler = setTimeout(() => {
-	// 		setDebouncedSearchValue(searchValue);
-	// 	}, 500); // Adjust debounce delay as needed
-	// 	return () => clearTimeout(handler);
-	// }, [searchValue]);
+	// Delegate the header search box to this table's own name filter.
+	useEffect(() => {
+		useHeaderSearch
+			.getState()
+			.registerSearch(
+				(query) => table.getColumn(searchKey)?.setFilterValue(query),
+				searchValue ?? '',
+				'Find customer...',
+			);
+		return () => useHeaderSearch.getState().registerSearch(null);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [searchKey, searchValue]);
 
-	// // Update the URL with the search query when the searchValue changes
-	// useEffect(() => {
-	// 	if (debouncedSearchValue?.length > 0) {
-	// 		navigate(
-	// 			`${location.pathname}?${createQueryString({
-	// 				page: null, // Reset page when searching
-	// 				limit: pageSize,
-	// 				fullname: debouncedSearchValue, // Add search param to URL
-	// 			})}`,
-	// 			{replace: true},
-	// 		);
-	// 	} else {
-	// 		navigate(
-	// 			`${location.pathname}?${createQueryString({
-	// 				page: null,
-	// 				limit: pageSize,
-	// 				fullname: null, // Remove search param from URL if empty
-	// 			})}`,
-	// 			{replace: true},
-	// 		);
-	// 	}
-
-	// 	// Reset pagination to first page on search change
-	// 	setPagination((prev) => ({...prev, pageIndex: 0}));
-	// }, [
-	// 	debouncedSearchValue,
-	// 	pageSize,
-	// 	navigate,
-	// 	location.pathname,
-	// 	createQueryString,
-	// ]);
-
-	// Set the first employee data to Zustand on initial render
+	// Set the first customer data to Zustand on initial render
 	useEffect(() => {
 		if (data.length > 0) {
 			const customer: Customer = data[0];
@@ -170,7 +136,39 @@ export function CustomerTable<TData extends Customer, TValue>({
 		}
 	}, [data]);
 
-	// This handles the employee viewing by click
+	// Debounced search value to avoid triggering requests too frequently
+	const [debouncedSearchValue, setDebouncedSearchValue] = useState(searchValue);
+	useEffect(() => {
+		const handler = setTimeout(() => {
+			setDebouncedSearchValue(searchValue);
+		}, 500);
+		return () => clearTimeout(handler);
+	}, [searchValue]);
+
+	// Forward the filter value to the URL so customer-list.tsx re-fetches
+	// with the `fullname` query param the backend already supports.
+	useEffect(() => {
+		navigate(
+			`${location.pathname}?${createQueryString({
+				page: null,
+				limit: pageSize,
+				fullname: debouncedSearchValue || null,
+			})}`,
+			{replace: true},
+		);
+
+		if (debouncedSearchValue) {
+			setPagination((prev) => ({...prev, pageIndex: 0}));
+		}
+	}, [
+		debouncedSearchValue,
+		pageSize,
+		navigate,
+		location.pathname,
+		createQueryString,
+	]);
+
+	// This handles the customer viewing by click
 	const handleRowClick = (row: Row<TData>) => {
 		// Access the data of the clicked row
 		const rowData: Customer = row.original;
@@ -180,31 +178,29 @@ export function CustomerTable<TData extends Customer, TValue>({
 	};
 
 	return (
-		<>
-			<div className="flex justify-between gap-3 md:gap-0">
-				<Input
-					placeholder={`Find Customer...`}
-					value={searchValue ?? ''} // Bind the input value to the current filter value
-					onChange={(event) =>
-						table.getColumn(searchKey)?.setFilterValue(event.target.value)
-					} // Update filter value}
-					className="w-full md:max-w-sm"
-				/>
-				<Link
-					to={'create'}
-					className={cn(buttonVariants({variant: 'default'}))}
-				>
-					<Plus className="mr-2 h-4 w-4" /> Add New
-				</Link>
-			</div>
-			<ScrollArea className="h-[calc(81vh-220px)] rounded-md border">
+		<div className="space-y-3">
+			<Input
+				placeholder={`Find Customer...`}
+				value={searchValue ?? ''} // Bind the input value to the current filter value
+				onChange={(event) =>
+					table.getColumn(searchKey)?.setFilterValue(event.target.value)
+				} // Update filter value}
+				className="w-full border-line md:max-w-sm"
+			/>
+			<ScrollArea className="h-[calc(100vh-320px)] rounded-2xl border border-line bg-paper">
 				<Table className="relative">
 					<TableHeader>
 						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
+							<TableRow
+								key={headerGroup.id}
+								className="border-line hover:bg-transparent"
+							>
 								{headerGroup.headers.map((header) => {
 									return (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className="bg-sunk text-[11px] font-extrabold uppercase tracking-wide text-ink-faint"
+										>
 											{header.isPlaceholder
 												? null
 												: flexRender(
@@ -225,9 +221,10 @@ export function CustomerTable<TData extends Customer, TValue>({
 									onClick={() => handleRowClick(row)}
 									style={{cursor: 'pointer'}}
 									data-state={row.getIsSelected() && 'selected'}
+									className="border-line-soft hover:bg-sunk"
 								>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="py-3.5 text-ink">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext(),
@@ -240,7 +237,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center"
+									className="h-24 text-center text-ink-faint"
 								>
 									No results.
 								</TableCell>
@@ -252,13 +249,13 @@ export function CustomerTable<TData extends Customer, TValue>({
 			</ScrollArea>
 			<div className="flex flex-col items-center justify-end gap-2 space-x-2 py-4 sm:flex-row">
 				<div className="flex w-full items-center justify-between">
-					<div className="flex-1 text-sm text-muted-foreground">
+					<div className="flex-1 text-sm text-ink-faint">
 						{table.getFilteredSelectedRowModel().rows.length} of{' '}
 						{table.getFilteredRowModel().rows.length} row(s) selected.
 					</div>
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
 						<div className="flex items-center space-x-2">
-							<p className="whitespace-nowrap text-sm font-medium">
+							<p className="whitespace-nowrap text-sm font-medium text-ink-soft">
 								Rows per page
 							</p>
 							<Select
@@ -284,7 +281,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 					</div>
 				</div>
 				<div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-					<div className="flex w-[100px] items-center justify-center text-sm font-medium">
+					<div className="flex w-[100px] items-center justify-center text-sm font-medium text-ink-soft">
 						Page {table.getState().pagination.pageIndex + 1} of{' '}
 						{table.getPageCount()}
 					</div>
@@ -292,7 +289,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 						<Button
 							aria-label="Go to first page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(0)}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -301,7 +298,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 						<Button
 							aria-label="Go to previous page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -310,7 +307,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 						<Button
 							aria-label="Go to next page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
 						>
@@ -319,7 +316,7 @@ export function CustomerTable<TData extends Customer, TValue>({
 						<Button
 							aria-label="Go to last page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 							disabled={!table.getCanNextPage()}
 						>
@@ -328,6 +325,6 @@ export function CustomerTable<TData extends Customer, TValue>({
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

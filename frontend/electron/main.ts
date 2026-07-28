@@ -1,4 +1,4 @@
-import {app, BrowserWindow} from 'electron';
+import {app, BrowserWindow, ipcMain} from 'electron';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
@@ -34,11 +34,20 @@ function createWindow() {
 		minWidth: 500,
 		minHeight: 700,
 		autoHideMenuBar: true,
+		frame: false,
 	});
 
 	// Test active push message to Renderer-process.
 	win.webContents.on('did-finish-load', () => {
 		win?.webContents.send('main-process-message', new Date().toLocaleString());
+	});
+
+	win.on('maximize', () => {
+		win?.webContents.send('window:maximize-changed', true);
+	});
+
+	win.on('unmaximize', () => {
+		win?.webContents.send('window:maximize-changed', false);
 	});
 
 	if (VITE_DEV_SERVER_URL) {
@@ -48,6 +57,25 @@ function createWindow() {
 		win.loadFile(path.join(RENDERER_DIST, 'index.html'));
 	}
 }
+
+ipcMain.on('window:minimize', () => {
+	win?.minimize();
+});
+
+ipcMain.on('window:maximize-or-restore', () => {
+	if (!win) return;
+	if (win.isMaximized()) {
+		win.unmaximize();
+	} else {
+		win.maximize();
+	}
+});
+
+ipcMain.on('window:close', () => {
+	win?.close();
+});
+
+ipcMain.handle('window:is-maximized', () => win?.isMaximized() ?? false);
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits

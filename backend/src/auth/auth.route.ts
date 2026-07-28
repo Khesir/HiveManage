@@ -15,6 +15,5 @@ authRoute.post(
 authRoute.get('/sign-out', authController.logout.bind(authController));
 
 authRoute.get('/user', authController.getUser.bind(authController));
-authRoute.get('/session', authController.getSession.bind(authController));
 
 export default authRoute;

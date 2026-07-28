@@ -35,13 +35,17 @@ export function DeleteOrder() {
 				<Button variant={'destructive'}>Delete Order</Button>
 			</DialogTrigger>
 
-			<DialogContent>
-				<DialogTitle>Delete Order</DialogTitle>
-				<DialogDescription>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Delete Order</DialogTitle>
+				<DialogDescription className="text-ink-faint">
 					Are you sure you want to delete this draft order?
 				</DialogDescription>
 				<DialogFooter>
-					<Button variant="outline" onClick={() => setFormModal(false)}>
+					<Button
+						variant="outline"
+						className="border-line text-ink hover:bg-sunk"
+						onClick={() => setFormModal(false)}
+					>
 						Cancel
 					</Button>
 					<Button variant={'destructive'} onClick={handleDelete}>

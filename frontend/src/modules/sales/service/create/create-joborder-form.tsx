@@ -48,14 +48,17 @@ export function JoborderCreateDialog() {
 	return (
 		<Dialog open={formModal} onOpenChange={setFormModal}>
 			<DialogTrigger asChild>
-				<Button className="flex items-center gap-1">Create Joborder</Button>
+				<Button className="flex items-center gap-1 bg-brand-accent text-paper hover:bg-brand-accent/90">
+					Create Joborder
+				</Button>
 			</DialogTrigger>
-			<DialogContent className="max-w-[100vh]">
-				<DialogTitle className="flex gap-2 items-center">
+			<DialogContent className="max-w-[100vh] border-line bg-paper">
+				<DialogTitle className="flex gap-2 items-center text-ink">
 					<Button
 						size={'xs'}
 						onClick={() => navigate('create')}
 						variant={'outline'}
+						className="border-line text-ink hover:bg-sunk"
 					>
 						<Expand className="w-3 h-3" />
 					</Button>
@@ -201,23 +204,23 @@ export function CreateJoborderForm({onSubmit, isDialog = false}: Props) {
 								<PopoverTrigger asChild>
 									<div className="flex flex-col gap-5 cursor-pointer">
 										{Object.keys(customer ?? {}).length === 0 ? (
-											<Card className="w-full p-3 flex flex-col gap-5">
+											<Card className="w-full p-3 flex flex-col gap-5 border-line bg-paper">
 												<div>
-													<h3 className="text-sm font-semibold">
+													<h3 className="text-sm font-semibold text-ink">
 														No Customer Selected
 													</h3>
-													<p className="text-xs">
+													<p className="text-xs text-ink-faint">
 														Please select or create a customer to proceed.
 													</p>
 												</div>
 											</Card>
 										) : (
-											<Card className="w-full p-3 flex flex-col gap-5">
+											<Card className="w-full p-3 flex flex-col gap-5 border-line bg-paper">
 												<div>
-													<h3 className="text-sm font-semibold">
+													<h3 className="text-sm font-semibold text-ink">
 														{`#${customer?.customer_id} ${customer?.firstname} ${customer?.middlename} ${customer?.lastname}`}
 													</h3>
-													<p className="text-xs">
+													<p className="text-xs text-ink-faint">
 														Please select or create a customer to proceed.
 													</p>
 												</div>

@@ -47,6 +47,12 @@ export function InformationCard({data}: Props) {
 				</li>
 				<li className="flex flex-col  text-sm">
 					<span className="items-start text-muted-foreground border-white text-sm">
+						Barcode / SKU
+					</span>
+					<span className=" rounded-sm">{data.sku || '—'}</span>
+				</li>
+				<li className="flex flex-col  text-sm">
+					<span className="items-start text-muted-foreground border-white text-sm">
 						Price
 					</span>
 					<span className=" rounded-sm">{data.selling_price || ''}</span>

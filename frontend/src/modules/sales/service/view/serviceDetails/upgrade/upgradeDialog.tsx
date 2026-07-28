@@ -20,13 +20,13 @@ export function UpgradeDialog() {
 				<Button
 					variant={'outline'}
 					size={'xs'}
-					className="flex items-center gap-1"
+					className="flex items-center gap-1 border-line text-ink hover:bg-sunk"
 				>
 					Update Details
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="max-w-[100vh]">
-				<DialogTitle>Upgrade Details Form</DialogTitle>
+			<DialogContent className="max-w-[100vh] border-line bg-paper">
+				<DialogTitle className="text-ink">Upgrade Details Form</DialogTitle>
 				<DialogDescription></DialogDescription>
 				<UpgradeForm onSubmit={handleSubmit} />
 			</DialogContent>

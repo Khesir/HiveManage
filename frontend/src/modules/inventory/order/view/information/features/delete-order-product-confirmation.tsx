@@ -43,13 +43,17 @@ export function DeleteOrderProductConfirmation({product_order_id}: Props) {
 				</Button>
 			</DialogTrigger>
 
-			<DialogContent>
-				<DialogTitle>Remove Product</DialogTitle>
-				<DialogDescription>
+			<DialogContent className="border-line bg-paper">
+				<DialogTitle className="text-ink">Remove Product</DialogTitle>
+				<DialogDescription className="text-ink-faint">
 					Are you sure you want to remove this product from the order?
 				</DialogDescription>
 				<DialogFooter>
-					<Button variant="outline" onClick={() => setFormModal(false)}>
+					<Button
+						variant="outline"
+						className="border-line text-ink hover:bg-sunk"
+						onClick={() => setFormModal(false)}
+					>
 						Cancel
 					</Button>
 					<Button variant="destructive" onClick={handleDelete}>

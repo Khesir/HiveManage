@@ -65,6 +65,12 @@ export const formDataToObject = (
 
     if (value instanceof File) {
       data[key] = value;
+    } else if (key === 'location_ids' && typeof value === 'string') {
+      try {
+        data[key] = JSON.parse(value);
+      } catch {
+        data[key] = [];
+      }
     } else {
       data[key] = value;
     }

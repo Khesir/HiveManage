@@ -1,6 +1,5 @@
 import {PaginationResponse, request} from '@/api/axios';
 import {useState, useEffect} from 'react';
-import {columns} from './columns';
 import {SalesTable} from './sales-table';
 import {Sales} from '@/components/validation/sales';
 
@@ -13,8 +12,8 @@ type Props = {
 	isStaff?: boolean;
 };
 
-export default function ServiceList({searchParams}: Props) {
-	const [service, setService] = useState<Sales[]>([]);
+export default function SalesList({searchParams}: Props) {
+	const [sales, setSales] = useState<Sales[]>([]);
 	const [pageCount, setPageCount] = useState<number>(0);
 
 	const page = Number(searchParams.get('page')) || 1;
@@ -23,17 +22,17 @@ export default function ServiceList({searchParams}: Props) {
 	const offset = (page - 1) * pageLimit;
 
 	useEffect(() => {
-		const fetchEmployees = async () => {
+		const fetchSales = async () => {
 			const res = await request<PaginationResponse<Sales>>(
 				'GET',
 				`/api/v1/sms/sales?sort=desc&limit=${pageLimit}&offset=${offset}` +
 					(sort ? `&sort=${sort}` : ''),
 			);
-			setService(res.data);
+			setSales(res.data);
 			setPageCount(Math.ceil(res.total_data / pageLimit));
 		};
 
-		fetchEmployees();
+		fetchSales();
 	}, [offset, pageLimit, sort]);
-	return <SalesTable columns={columns} data={service} pageCount={pageCount} />;
+	return <SalesTable data={sales} pageCount={pageCount} />;
 }

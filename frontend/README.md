@@ -1,6 +1,6 @@
-# PC BEE Frontend
+# HiveManage Frontend
 
-This pc bee frontend, utilizing electron to build a desktop application powered by vite and styled using shadcn ui components
+This HiveManage frontend, utilizing electron to build a desktop application powered by vite and styled using shadcn ui components
 
 ## Project Setup
 
@@ -69,4 +69,4 @@ I have listed everything such as:
 - Dev ops (tools that we use in this project)
 - API documentation
 - Coding rules and guidelines
-- Documentation: [click here](https://www.notion.so/PC-BEE-Frontend-Documentation-280fd06e4a244ee092be438794f52b9c?pvs=4)
+- Documentation: [click here](https://www.notion.so/HiveManage-Frontend-Documentation-280fd06e4a244ee092be438794f52b9c?pvs=4)

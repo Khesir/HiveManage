@@ -6,7 +6,10 @@ const breadcrubItems = [{title: 'Dashboard', link: 'admin/dashboard'}];
 
 export default function DashboardPage() {
 	return (
-		<ContentLayout title={'PC BEE Management Systems'}>
+		<ContentLayout
+			title={'HiveManage Management Systems'}
+			subtitle="Business overview and key metrics"
+		>
 			<Breadcrumbs items={breadcrubItems} />
 			<DasboardSection />
 		</ContentLayout>

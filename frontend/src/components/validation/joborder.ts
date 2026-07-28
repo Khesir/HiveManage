@@ -53,6 +53,18 @@ const paymentSchema = z.object({
 	last_updated: z.string().optional(),
 	deleted_at: z.string().optional(),
 });
+const assignedEmployeeSchema = z.object({
+	is_leader: z.boolean().nullable().optional(),
+	employee: z.object({
+		employee_id: z.number().optional(),
+		firstname: z.string().nullable().optional(),
+		middlename: z.string().nullable().optional(),
+		lastname: z.string().nullable().optional(),
+		email: z.string().optional(),
+		profile_link: z.string().nullable().optional(),
+	}),
+});
+
 export const joborderSchema = z.object({
 	joborder_id: z.number().optional(),
 	joborder_uuid: z.number().optional(),
@@ -76,6 +88,7 @@ export const joborderSchema = z.object({
 
 	customer: customerSchema.optional(),
 	services: z.array(serviceSchema).optional(),
+	assignedEmployees: z.array(assignedEmployeeSchema).optional(),
 	payment: paymentSchema.optional(),
 	user_id: z.number().optional(),
 });

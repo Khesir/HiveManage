@@ -1,19 +1,19 @@
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js/driver';
-import { eq, isNull, and } from 'drizzle-orm';
+import { eq, isNull, and, like } from 'drizzle-orm';
 import { SchemaType } from '@/drizzle/schema/type';
 import { supplier } from '@/drizzle/schema/ims';
 import { CreateSupplier, UpdateSupplier } from './supplier.model';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { StorageService } from '@/lib/storage.service';
 import { employee } from '@/drizzle/schema/ems';
 import { employeeLog } from '@/drizzle/schema/records/schema/employeeLog';
 
 export class SupplierService {
   private db: PostgresJsDatabase<SchemaType>;
-  private supabaseService: SupabaseService;
+  private storageService: StorageService;
 
   constructor(db: PostgresJsDatabase<SchemaType>) {
     this.db = db;
-    this.supabaseService = SupabaseService.getInstance();
+    this.storageService = StorageService.getInstance();
   }
 
   async createSupplier(
@@ -23,7 +23,7 @@ export class SupplierService {
     await this.db.transaction(async (tx) => {
       let filepath = undefined;
       if (file) {
-        filepath = await this.supabaseService.uploadImageToBucket(file);
+        filepath = await this.storageService.uploadImage(file);
       }
       const [newSupplier] = await tx
         .insert(supplier)
@@ -45,22 +45,25 @@ export class SupplierService {
     });
   }
 
-  async getAllSupplier(profile: string | undefined) {
+  async getAllSupplier(
+    profile: string | undefined,
+    supplierName: string | undefined,
+  ) {
+    const conditions = [isNull(supplier.deleted_at)];
+
     if (profile) {
-      const result = await this.db
-        .select()
-        .from(supplier)
-        .where(
-          and(eq(supplier.profile_link, profile), isNull(supplier.deleted_at)),
-        );
-      return result;
-    } else {
-      const result = await this.db
-        .select()
-        .from(supplier)
-        .where(isNull(supplier.deleted_at));
-      return result;
+      conditions.push(eq(supplier.profile_link, profile));
     }
+
+    if (supplierName) {
+      conditions.push(like(supplier.name, `%${supplierName}%`));
+    }
+
+    const result = await this.db
+      .select()
+      .from(supplier)
+      .where(and(...conditions));
+    return result;
   }
 
   async getSupplierById(paramsId: number) {
@@ -78,7 +81,7 @@ export class SupplierService {
   ) {
     await this.db.transaction(async (tx) => {
       if (file) {
-        const filepath = await this.supabaseService.uploadImageToBucket(file);
+        const filepath = await this.storageService.uploadImage(file);
         await tx
           .update(supplier)
           .set({

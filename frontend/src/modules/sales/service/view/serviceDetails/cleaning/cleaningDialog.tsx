@@ -20,13 +20,13 @@ export function CleaningDialog() {
 				<Button
 					variant={'outline'}
 					size={'xs'}
-					className="flex items-center gap-1"
+					className="flex items-center gap-1 border-line text-ink hover:bg-sunk"
 				>
 					Update Details
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="max-w-[100vh]">
-				<DialogTitle>Replacement Details Form</DialogTitle>
+			<DialogContent className="max-w-[100vh] border-line bg-paper">
+				<DialogTitle className="text-ink">Replacement Details Form</DialogTitle>
 				<DialogDescription></DialogDescription>
 				<CleaningForm onSubmit={handleSubmit} />
 			</DialogContent>

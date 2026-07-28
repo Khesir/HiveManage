@@ -76,7 +76,7 @@ DB_HOST='localhost'
 DB_PORT='3306'
 DB_USER='admin'
 DB_PASSWORD='1234'
-DB_NAME='pcbeedb'
+DB_NAME='hivemanagedb'
 DB_CONNECTION_LIMIT=20
 
 # Server ENV

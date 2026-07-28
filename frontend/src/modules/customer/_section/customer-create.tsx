@@ -10,16 +10,16 @@ export default function CreateCustomerSection() {
 				<div className="grid items-start auto-rows-max gap-4 gap md:gap-6 lg:col-span-2">
 					<div className="flex flex-col gap-4">
 						<Heading
-							title={`Create Employee`}
+							title={`Create Customer`}
 							description="Fill up the form and complete all the steps"
 						/>
-						<Separator />
+						<Separator className="bg-line-soft" />
 					</div>
 					<CreateCustomerForm />
 				</div>
 				<div className="flex flex-col gap-4">
 					<div className="flex lg:hidden">
-						<Separator />
+						<Separator className="bg-line-soft" />
 					</div>
 					{/* Employee Profile */}
 					<CreateCustomerOverview />

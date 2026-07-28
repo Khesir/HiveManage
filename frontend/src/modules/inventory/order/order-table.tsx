@@ -123,6 +123,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 		const rowData: Order = row.original;
 
 		useOrderStore.getState().setOrder(rowData);
+		navigate(`view/${rowData.order_id}`);
 	};
 
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(
@@ -143,53 +144,83 @@ export function OrderDataTable<TData extends Order, TValue>({
 	};
 
 	return (
-		<>
-			<div className="flex justify-between gap-3 md:gap-0">
-				<div className="flex gap-2">
+		<div className="flex flex-col gap-[18px]">
+			<div className="flex items-center justify-between">
+				<div>
+					<div className="text-xl font-extrabold tracking-tight text-ink">
+						Orders
+					</div>
+					<div className="mt-0.5 text-[13px] font-medium text-ink-faint">
+						Purchase orders placed with suppliers
+					</div>
+				</div>
+				<div className="flex items-center gap-2.5">
 					<DropdownMenu>
 						<DropdownMenuTrigger>
-							<Button variant={'outline'}>
+							<Button
+								variant={'outline'}
+								className="border-line text-ink hover:bg-sunk"
+							>
 								Sort:{' '}
 								<div className="flex items-center">
-									<Separator orientation="vertical" className="mx-2 h-4" />
-									<Badge
-										variant={'secondary'}
-										className="rounded-sm px-1 font-normal"
-									>
+									<Separator
+										orientation="vertical"
+										className="mx-2 h-4 bg-line"
+									/>
+									<Badge className="rounded-sm px-1 font-normal bg-sunk text-ink-soft border-transparent">
 										{sortOrder === 'asc' ? 'Asc' : 'Desc'}
 									</Badge>
 								</div>
 							</Button>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent className="flex flex-col">
+						<DropdownMenuContent className="flex flex-col border-line bg-paper">
 							<Button
 								variant={sortOrder === 'asc' ? 'default' : 'ghost'}
+								className={
+									sortOrder === 'asc'
+										? 'bg-brand-accent text-paper hover:bg-brand-accent/90'
+										: 'text-ink-soft hover:bg-sunk'
+								}
 								onClick={() => handleSortOrderChange('asc')}
 							>
 								Ascending
 							</Button>
 							<Button
 								variant={sortOrder === 'desc' ? 'default' : 'ghost'}
+								className={
+									sortOrder === 'desc'
+										? 'bg-brand-accent text-paper hover:bg-brand-accent/90'
+										: 'text-ink-soft hover:bg-sunk'
+								}
 								onClick={() => handleSortOrderChange('desc')}
 							>
 								Descending
 							</Button>
 						</DropdownMenuContent>
 					</DropdownMenu>
+					<Button
+						onClick={() => navigate('create')}
+						className="gap-1.5 rounded-[10px] bg-ink text-[13px] font-bold text-paper hover:bg-ink/90"
+					>
+						<Plus className="h-[15px] w-[15px]" />
+						New Order
+					</Button>
 				</div>
-				<Button onClick={() => navigate('create')}>
-					<Plus className="mr-2 h-4 w-4" />
-					Create Order
-				</Button>
 			</div>
-			<ScrollArea className="h-[calc(81vh-220px)] rounded-md border">
+			<ScrollArea className="h-[calc(81vh-220px)] rounded-2xl border border-line bg-paper">
 				<Table className="relative">
 					<TableHeader>
 						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id}>
+							<TableRow
+								key={headerGroup.id}
+								className="border-line-soft hover:bg-transparent"
+							>
 								{headerGroup.headers.map((header) => {
 									return (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className="bg-sunk text-[11px] font-extrabold uppercase tracking-wide text-ink-faint"
+										>
 											{header.isPlaceholder
 												? null
 												: flexRender(
@@ -210,9 +241,10 @@ export function OrderDataTable<TData extends Order, TValue>({
 									onClick={() => handleRowClick(row)}
 									style={{cursor: 'pointer'}}
 									data-state={row.getIsSelected() && 'selected'}
+									className="border-line-soft hover:bg-sunk"
 								>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="py-3.5 text-ink">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext(),
@@ -225,7 +257,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 							<TableRow>
 								<TableCell
 									colSpan={columns.length}
-									className="h-24 text-center"
+									className="h-24 text-center text-ink-faint"
 								>
 									No results.
 								</TableCell>
@@ -237,13 +269,13 @@ export function OrderDataTable<TData extends Order, TValue>({
 			</ScrollArea>
 			<div className="flex flex-col items-center justify-end gap-2 space-x-2 py-4 sm:flex-row">
 				<div className="flex w-full items-center justify-between">
-					<div className="flex-1 text-sm text-muted-foreground">
+					<div className="flex-1 text-sm text-ink-faint">
 						{table.getFilteredSelectedRowModel().rows.length} of{' '}
 						{table.getFilteredRowModel().rows.length} row(s) selected.
 					</div>
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
 						<div className="flex items-center space-x-2">
-							<p className="whitespace-nowrap text-sm font-medium">
+							<p className="whitespace-nowrap text-sm font-medium text-ink-soft">
 								Rows per page
 							</p>
 							<Select
@@ -269,7 +301,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 					</div>
 				</div>
 				<div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-					<div className="flex w-[100px] items-center justify-center text-sm font-medium">
+					<div className="flex w-[100px] items-center justify-center text-sm font-medium text-ink-soft">
 						Page {table.getState().pagination.pageIndex + 1} of{' '}
 						{table.getPageCount()}
 					</div>
@@ -277,7 +309,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 						<Button
 							aria-label="Go to first page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(0)}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -286,7 +318,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 						<Button
 							aria-label="Go to previous page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
 						>
@@ -295,7 +327,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 						<Button
 							aria-label="Go to next page"
 							variant="outline"
-							className="h-8 w-8 p-0"
+							className="h-8 w-8 p-0 border-line hover:bg-sunk"
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
 						>
@@ -304,7 +336,7 @@ export function OrderDataTable<TData extends Order, TValue>({
 						<Button
 							aria-label="Go to last page"
 							variant="outline"
-							className="hidden h-8 w-8 p-0 lg:flex"
+							className="hidden h-8 w-8 p-0 lg:flex border-line hover:bg-sunk"
 							onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 							disabled={!table.getCanNextPage()}
 						>
@@ -313,6 +345,6 @@ export function OrderDataTable<TData extends Order, TValue>({
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

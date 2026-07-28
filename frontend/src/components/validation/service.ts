@@ -67,17 +67,30 @@ const paymentSchema = z.object({
 	deleted_at: z.string().optional(),
 });
 
+const serviceLineItemSchema = z.object({
+	service_line_item_id: z.number().optional(),
+	service_id: z.number().optional(),
+	service_type_id: z.number().min(1),
+	name: z.string().optional(),
+	unit_price: z.number().optional(),
+	quantity: z.number().min(1),
+	line_total: z.number().optional(),
+});
+
 export const serviceSchema = z.object({
 	service_id: z.number().optional(),
 	service_type_id: z.number().min(1),
 	joborder_id: z.number().optional(),
 	uuid: z.string().min(1),
 	fee: z.number().min(0),
-	description: z.string().min(1),
+	description: z.string().min(1).optional(),
 	customer_id: z.number().optional(),
 	service_status: z.enum(['Pending', 'In Progress', 'Completed']),
 	total_cost_price: z.number().optional(),
 	is_returned: z.boolean().default(false),
+	device_type: z.string().optional(),
+	issue_description: z.string().optional(),
+	line_items: z.array(serviceLineItemSchema).optional(),
 	customer: customerSchema.optional(),
 	service_type: serviceTypeSchema.optional(),
 

@@ -50,7 +50,25 @@ module.exports = {
   			card: {
   				DEFAULT: 'hsl(var(--card))',
   				foreground: 'hsl(var(--card-foreground))'
-  			}
+  			},
+  			ink: 'var(--ink)',
+  			'ink-soft': 'var(--ink-soft)',
+  			'ink-faint': 'var(--ink-faint)',
+  			paper: 'var(--paper)',
+  			sunk: 'var(--sunk)',
+  			line: 'var(--line)',
+  			'line-soft': 'var(--line-soft)',
+  			'brand-accent': 'var(--brand-accent)',
+  			'brand-accent-soft': 'var(--brand-accent-soft)',
+  			success: 'var(--success)',
+  			'success-soft': 'var(--success-soft)',
+  			warning: 'var(--warning)',
+  			'warning-soft': 'var(--warning-soft)',
+  			danger: 'var(--danger)',
+  			'danger-soft': 'var(--danger-soft)'
+  		},
+  		fontFamily: {
+  			sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif']
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

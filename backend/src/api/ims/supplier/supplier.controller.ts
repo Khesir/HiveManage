@@ -13,8 +13,12 @@ export class SupplierController {
 
   async getAllSupplier(req: Request, res: Response, next: NextFunction) {
     const relationship = (req.query.relationship as string) || undefined;
+    const supplierName = (req.query.supplier_name as string) || undefined;
     try {
-      const suppliers = await this.supplierService.getAllSupplier(relationship);
+      const suppliers = await this.supplierService.getAllSupplier(
+        relationship,
+        supplierName,
+      );
       res.status(HttpStatus.OK.code).json({ data: suppliers });
     } catch (error) {
       res.status(HttpStatus.INTERNAL_SERVER_ERROR.code).json({
