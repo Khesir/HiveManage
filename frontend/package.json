@@ -78,7 +78,7 @@
     "autoprefixer": "10.4.20",
     "cross-env": "^10.1.0",
     "dotenv": "^16.4.5",
-    "electron": "30.0.1",
+    "electron": "35.7.5",
     "electron-builder": "24.13.3",
     "eslint": "8.57.0",
     "eslint-config-prettier": "9.1.0",
